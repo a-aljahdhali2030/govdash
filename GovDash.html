@@ -290,6 +290,14 @@ body{background:linear-gradient(160deg,#1f4468 0%,#183a5b 50%,#1c4166 100%)!impo
 .sz-d{font-size:22px;font-weight:800;margin-top:10px}.sz-w{font-size:11px;color:#fbbf24;margin-top:6px;line-height:1.6}
 .sz-det{margin-top:14px}.sz-det summary{cursor:pointer;font-size:12px;font-weight:700;color:#38bdf8;padding:6px 0}
 .sz-note{font-size:12px;color:#c3d2e3;line-height:2;padding:6px 4px}
+.sz-kpi{transition:transform .2s,box-shadow .2s,border-color .2s;cursor:default;border-top:3px solid var(--kc)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 14%,transparent),rgba(255,255,255,.03))!important}
+.sz-kpi:hover{transform:translateY(-3px);border-color:var(--kc)!important;box-shadow:0 8px 22px color-mix(in srgb,var(--kc) 28%,transparent)}
+.sz-kv{color:var(--kc)}
+.sec-det>summary{list-style:none;cursor:pointer}.sec-det>summary::-webkit-details-marker{display:none}
+.sec-det>summary:hover .ar{color:var(--teal)}
+.sz-det>summary{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px!important;transition:background .2s,border-color .2s}
+.sz-det>summary:hover{background:rgba(45,212,191,.1);border-color:rgba(45,212,191,.4)}
+.sz-det[open]>summary{margin-bottom:10px}
 .sz-sel{background:var(--deep);border:1px solid var(--b1);color:var(--t1);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12px;min-width:150px;outline:none;transition:border-color .2s,box-shadow .2s}
 .sz-sel:hover,.sz-sel:focus{border-color:rgba(45,212,191,.55);box-shadow:0 0 0 3px rgba(45,212,191,.08)}
 .sz-lbl{font-size:10px;color:var(--t2);margin-bottom:4px}
@@ -424,8 +432,8 @@ body{background:linear-gradient(160deg,#1f4468 0%,#183a5b 50%,#1c4166 100%)!impo
     <div class="panel"><div class="ph"><div id="leftPH"><div class="ar">الموظفون حسب الكيان</div><div class="en">EMPLOYEES BY ENTITY</div></div></div><div id="empSec"></div></div>
     <div class="panel"><div class="ph"><div><div class="ar">توزيع الجنسيات</div><div class="en">NATIONALIZATION</div></div></div><div id="natWrap"></div></div>
   </div>
-  <div class="sec"><div class="sec-txt"><div class="ar">الأنشطة التجارية للكيانات</div><div class="en">COMMERCIAL ACTIVITIES · CR REGISTRY</div></div><div class="sec-line"></div></div>
-  <div class="panel" style="margin-bottom:14px"><div id="crWrap" style="overflow-x:auto"><div style="color:var(--t3);font-size:12px;padding:10px">جاري التحميل...</div></div></div>
+  <details class="sec-det"><summary><div class="sec"><div class="sec-txt"><div class="ar">الأنشطة التجارية للكيانات</div><div class="en">COMMERCIAL ACTIVITIES · CR REGISTRY · اضغط للعرض</div></div><div class="sec-line"></div></div></summary>
+  <div class="panel" style="margin-bottom:14px"><div id="crWrap" style="overflow-x:auto"><div style="color:var(--t3);font-size:12px;padding:10px">جاري التحميل...</div></div></div></details>
   <div class="sec"><div class="sec-txt"><div class="ar">ملاحظات تتطلب إجراء <span id="actCnt" style="font-family:var(--mono);font-size:9px;color:var(--t3)"></span></div><div class="en">ACTION REQUIRED</div></div><div class="sec-line"></div></div>
   <div id="actContainer"></div>
 </div></div>
@@ -1575,14 +1583,14 @@ function openPlatModal(platName,statusKey){
 /* ══ التوطين ومحاكي النقل ══
    الصيغة كما في حاسبة نطاقات (قوى): سعوديون ÷ (سعوديون + غير سعوديين) مع قطع الكسر لا التقريب.
    الأعداد من أعمدة قوى في الشيت (G السعوديون، H غير السعوديين). النسبة المسجلة = عمود C.A. Rate كما كتبته. */
-const SZ={src:null,emp:null,tgt:null,data:null};
+const SZ={src:null,emp:null,tgt:null,data:null,seen:null,o:{sim:false,sau:false,all:false,note:false}};
 /* رصيد الاستقطاب الحالي من «معلومات الكيان الحالية» في قوى (قيم ثابتة تُحدَّث يدوياً) */
 const SZ_BAL_DATE='2026-12-14';
-const SZ_BAL={'THG':7,'TMSS':35,'Daem-JED':146,'Daem-JED-branch':3,'Daem-RUH':145,'Al-Mumayaza':6,'Modern-Baggage':115};
+const SZ_BAL={'THG':7,'TMSS':35,'Daem-JED':146,'Daem-JED-branch':3,'Daem-RUH':145,'Daem-KHB':145,'Al-Mumayaza':6,'Modern-Baggage':115};
 /* أعداد «معلومات الكيان الحالية» في قوى حين تختلف عن أعمدة G/H في الشيت: الرياض والخبر يعرضان نفس الأعداد (48 / 166) */
-const SZ_NIT={'Daem-RUH':[48,166]};
+const SZ_NIT={'Daem-RUH':[48,166],'Daem-KHB':[48,166]};
 const szBal=id=>SZ_BAL[id]==null?'—':SZ_BAL[id];
-const szBalNote=id=>id==='Daem-RUH'?' *':'';
+const szBalNote=id=>'';
 const szTr=x=>Math.floor(x*10000+1e-6)/100;
 const szRate=(s,n)=>(s+n)>0?szTr(s/(s+n)):null;
 const szFmt=v=>v==null?'—':v.toFixed(2)+'%';
@@ -1604,12 +1612,12 @@ async function rSaudi(d){
   co.forEach(c=>{if(SZ_NIT[c.id]){c.qS=SZ_NIT[c.id][0];c.qN=SZ_NIT[c.id][1];}});
   const cos=szCos();
   if(!cos.length){$('szWrap').innerHTML='<div style="color:var(--t3);font-size:12px;padding:10px">لا توجد بيانات</div>';return;}
-  if(cur!=='all'&&cos.find(c=>c.id===cur)){if(SZ.src!==cur){SZ.src=cur;SZ.emp=null;}}
-  else if(!SZ.src||!cos.find(c=>c.id===SZ.src)){SZ.src=cos[0].id;SZ.emp=null;}
+  if(SZ.seen!==cur){SZ.seen=cur;SZ.emp=null;SZ.tgt=null;SZ.src=(cur!=='all'&&cos.find(c=>c.id===cur))?cur:null;}
   if(SZ.tgt===SZ.src)SZ.tgt=null;
   szDraw();
 }
 function szSet(k,v){SZ[k]=v||null;if(k==='src'){SZ.emp=null;if(SZ.tgt===SZ.src)SZ.tgt=null;}szDraw();}
+const szListId=()=>cur!=='all'?cur:SZ.src;
 
 function szCalc(){
   const cos=szCos();const s=cos.find(c=>c.id===SZ.src),t=cos.find(c=>c.id===SZ.tgt);
@@ -1624,37 +1632,43 @@ function szCalc(){
 function szDraw(){
   const cos=szCos();const wrap=$('szWrap');if(!wrap)return;
   const list=gD().filter(c=>(c.qS+c.qN)>0);
-  const sc=cos.find(c=>c.id===SZ.src)||{};
   const opt=(arr,sel,ph)=>(ph?'<option value="">'+ph+'</option>':'')+arr.map(c=>`<option value="${szEsc(c.id)}"${c.id===sel?' selected':''}>${szEsc(c.name||c.id)}</option>`).join('');
-  const saudis=szSaudis(SZ.src);
-  const cnt=saudis.map(szState);
-  const yes=cnt.filter(x=>x.c).length;
-  const kp=(l,v,c,sub)=>`<div class="sz-kpi"><div class="sz-kl">${l}</div><div class="sz-kv" style="color:${c}">${v}</div>${sub?`<div class="sz-ks">${sub}</div>`:''}</div>`;
-  const cards=`<div class="sz-kgrid">
-    ${kp('النسبة المسجلة في قوى',szEsc(sc.caRaw&&sc.caRaw!=='N/A'?sc.caRaw:'—'),'#2dd4bf','النطاق: '+szEsc(sc.scope||'—'))}
-    ${kp('النسبة من أعداد قوى',szFmt(szRate(sc.qS,sc.qN)),'#e8f0fa',sc.qS+' ÷ '+(sc.qS+sc.qN))}
-    ${kp('رصيد الاستقطاب',szBal(SZ.src)+szBalNote(SZ.src),'#38bdf8','بتاريخ '+SZ_BAL_DATE)}
-    ${kp('السعوديون / غير السعوديين',sc.qS+' / '+sc.qN,'#e8f0fa','حسب قوى')}
-    ${kp('السعوديون المحسوبون',yes+' من '+saudis.length,yes===saudis.length?'#34d399':'#fbbf24','بعقد ساري')}
-  </div>`;
-  const allTbl=`<details class="sz-det"><summary>مقارنة كل الشركات</summary><div style="overflow-x:auto"><table class="sz-tbl"><thead><tr><th>الشركة</th><th>النطاق</th><th>المسجلة في قوى</th><th>من أعداد قوى</th><th>رصيد الاستقطاب</th><th>سعوديون</th><th>غير سعوديين</th><th>محسوبون</th></tr></thead><tbody>${list.map(c=>{
+  const lid=szListId();
+  const lc=cos.find(c=>c.id===lid)||{};
+  const lst=szSaudis(lid),lcnt=lst.map(szState);
+  const saudis=szSaudis(SZ.src),cnt=saudis.map(szState);
+  const kp=(l,v,c,sub,tip)=>`<div class="sz-kpi" style="--kc:${c}" title="${szEsc(tip||'')}"><div class="sz-kl">${l}</div><div class="sz-kv">${v}</div>${sub?`<div class="sz-ks">${sub}</div>`:''}</div>`;
+  let cards;
+  if(cur!=='all'&&lc.id){
+    const yes=lcnt.filter(x=>x.c).length;
+    cards=[kp('النسبة المسجلة حالياً حسب منصة قوى',szEsc(lc.caRaw&&lc.caRaw!=='N/A'?lc.caRaw:'—'),'#2dd4bf','النطاق: '+szEsc(lc.scope||'—'),'النسبة المسجلة في منصة قوى'),
+      kp('النسبة من أعداد قوى',szFmt(szRate(lc.qS,lc.qN)),'#a78bfa',lc.qS+' ÷ '+(lc.qS+lc.qN),'سعوديون ÷ (سعوديون + غير سعوديين) بقطع الكسر'),
+      kp('رصيد الاستقطاب',szBal(lc.id)+szBalNote(lc.id),'#38bdf8','بتاريخ '+SZ_BAL_DATE,'قيمة ثابتة من معلومات الكيان الحالية في قوى'),
+      kp('السعوديون / غير السعوديين',lc.qS+' / '+lc.qN,'#fbbf24','حسب قوى','الأعداد المسجلة في قوى'),
+      kp('السعوديون المحسوبون',yes+' من '+lst.length,yes===lst.length?'#34d399':'#f87171','بعقد ساري','سعوديون بعقد ساري في قوى')].join('');
+  }else{
+    let S=0,N=0,Y=0,T=0;list.forEach(c=>{S+=c.qS;N+=c.qN;const sa=szSaudis(c.id).map(szState);T+=sa.length;Y+=sa.filter(x=>x.c).length;});
+    cards=[kp('عدد الكيانات',list.length,'#2dd4bf','في النطاق','الكيانات التي لها أعداد في قوى'),
+      kp('إجمالي السعوديين',S,'#a78bfa','حسب قوى','مجموع سعوديي كل الكيانات'),
+      kp('إجمالي غير السعوديين',N,'#fbbf24','حسب قوى','مجموع غير السعوديين في كل الكيانات'),
+      kp('السعوديون المحسوبون',Y+' من '+T,Y===T?'#34d399':'#f87171','بعقد ساري','سعوديون بعقد ساري في قوى')].join('');
+  }
+  const det=(k,title,body,open)=>`<details class="sz-det"${(SZ.o[k]||open)?' open':''} ontoggle="SZ.o.${k}=this.open"><summary>${title}</summary>${body}</details>`;
+  const allBody=`<div style="overflow-x:auto"><table class="sz-tbl"><thead><tr><th>الشركة</th><th>النطاق</th><th>المسجلة حالياً في قوى</th><th>من أعداد قوى</th><th>رصيد الاستقطاب</th><th>سعوديون</th><th>غير سعوديين</th><th>محسوبون</th></tr></thead><tbody>${list.map(c=>{
     const sa=szSaudis(c.id).map(szState);const y=sa.filter(x=>x.c).length;
-    return `<tr><td style="font-weight:700">${szEsc(c.name||c.id)}</td><td>${szEsc(c.scope||'—')}</td><td style="font-family:var(--mono);color:var(--teal);font-weight:700">${szEsc(c.caRaw&&c.caRaw!=='N/A'?c.caRaw:'—')}</td><td style="font-family:var(--mono)">${szFmt(szRate(c.qS,c.qN))}</td><td style="font-family:var(--mono);font-weight:700;color:#38bdf8">${szBal(c.id)}${szBalNote(c.id)}</td><td style="font-family:var(--mono)">${c.qS}</td><td style="font-family:var(--mono)">${c.qN}</td><td style="color:#34d399;font-weight:700">${y}/${sa.length}</td></tr>`;}).join('')}</tbody></table></div></details>`;
-  const notes=`<details class="sz-det"><summary>ملاحظات الحساب</summary><div class="sz-note">
-    • النسبة المسجلة = ما كتبته من منصة قوى في الشيت (C.A. Rate).<br>
-    • النسبة من أعداد قوى = سعوديون ÷ (سعوديون + غير سعوديين) مع قطع الكسر، مثل حاسبة نطاقات.<br>
-    • قد تختلف النسبتان بسبب عقود سارية لأشخاص انتهت علاقتهم.<br>
-    • رصيد الاستقطاب قيمة ثابتة من «معلومات الكيان الحالية» في قوى، ولا يتغير تلقائياً ولا يُحسب بعد النقل.<br>
-    • الرياض: الأعداد (48 / 166) من «معلومات الكيان الحالية» في قوى وليست من G/H في الشيت (49 / 150). الخبر: رصيده لم يصل بعد.<br>
-    • النطاق بعد النقل لا يُحسب هنا، لأن حدوده عند قوى. راجع حاسبة نطاقات إذا اقتربت النسبة من حد النطاق.</div></details>`;
+    return `<tr><td style="font-weight:700">${szEsc(c.name||c.id)}</td><td>${szEsc(c.scope||'—')}</td><td style="font-family:var(--mono);color:var(--teal);font-weight:700">${szEsc(c.caRaw&&c.caRaw!=='N/A'?c.caRaw:'—')}</td><td style="font-family:var(--mono)">${szFmt(szRate(c.qS,c.qN))}</td><td style="font-family:var(--mono);font-weight:700;color:#38bdf8">${szBal(c.id)}${szBalNote(c.id)}</td><td style="font-family:var(--mono)">${c.qS}</td><td style="font-family:var(--mono)">${c.qN}</td><td style="color:#34d399;font-weight:700">${y}/${sa.length}</td></tr>`;}).join('')}</tbody></table></div>`;
+  const ex=lc.id?lc:(list[0]||{qS:0,qN:0});
+  const noteBody=`<div class="sz-note">
+    <b style="color:#e8f0fa">كيف تُحسب نسبة التوطين في حاسبة نطاقات (قوى)</b><br>
+    1. نعدّ السعوديين وغير السعوديين المحسوبين على الكيان في قوى (من «معلومات الكيان الحالية»).<br>
+    2. النسبة = السعوديون ÷ (السعوديون + غير السعوديين) × 100.<br>
+    3. يُقطع الكسر ولا يُقرَّب: 4 ÷ 6 = 66.666 تظهر <b>66.66%</b> وليس 66.67%.<br>
+    4. يُحدَّد النطاق بمقارنة النسبة بحدود نشاط الكيان وحجمه، وهذه الحدود عند قوى ولا تُحسب هنا.<br>
+    5. رصيد الاستقطاب يعتمد على معدل التوطين للمنشأة حسب قوى، وطريقة حسابه عندها؛ هنا يظهر كقيمة ثابتة بتاريخها ولا يُحسب بعد النقل.<br>
+    <b style="color:#e8f0fa">مثال من الأعداد الحالية${ex.name?' — '+szEsc(ex.name):''}:</b> <span dir="ltr" style="unicode-bidi:isolate">${ex.qS} ÷ (${ex.qS} + ${ex.qN}) = ${ex.qS} ÷ ${ex.qS+ex.qN} = <b>${szFmt(szRate(ex.qS,ex.qN))}</b></span><br>
+    <b style="color:#e8f0fa">النسبة المسجلة:</b> هي ما تعرضه منصة قوى للكيان حالياً، وقد تختلف عن حسابنا من الأعداد (مثلاً بسبب عقود سارية لأشخاص انتهت علاقتهم).<br>
+    <b style="color:#e8f0fa">الرياض والخبر:</b> لكل منهما كيان مستقل، وتعرض الحاسبة لكل منهما نفس الأعداد (48 سعودي / 166 غير سعودي) ونفس الرصيد (145) ونفس النسبة (22.42%).</div>`;
   const tgtOpts=cos.filter(c=>c.id!==SZ.src);
-  const srcSel=cur==='all'?`<div><div class="sz-lbl">من شركة</div><select class="sz-sel" onchange="szSet('src',this.value)">${opt(cos,SZ.src)}</select></div>`:'';
-  const sim=`<div class="sz-sim"><div class="sz-simh">محاكي نقل موظف سعودي من ${szEsc(sc.name||'')}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
-    ${srcSel}
-    <div><div class="sz-lbl">الموظف السعودي</div><select class="sz-sel" style="min-width:240px" onchange="szSet('emp',this.value)"><option value="">— اختر —</option>${saudis.map((r,i)=>`<option value="${szEsc(r.id)}"${r.id===SZ.emp?' selected':''}>${szEsc(r.name)}${cnt[i].c?'':' (غير محسوب)'}</option>`).join('')}</select></div>
-    <div><div class="sz-lbl">ينتقل إلى</div><select class="sz-sel" onchange="szSet('tgt',this.value)">${opt(tgtOpts,SZ.tgt,'— اختر —')}</select></div>
-    <button class="sz-btn" onclick="dlSz()">⬇ تنزيل Excel</button></div>`;
   const R=szCalc();
   let res='';
   if(R){
@@ -1669,11 +1683,20 @@ function szDraw(){
       ${box('تزيد في '+szEsc(R.t.name||R.t.id),R.tB,R.tA,R.t.qS+' ÷ '+(R.t.qS+R.t.qN),(R.t.qS+1)+' ÷ '+(R.t.qS+R.t.qN+1),R.dT,'sz-in','<div class="sz-w" style="color:#9fb3c8">بافتراض اكتمال عقده وتسجيله في التأمينات بالشركة الجديدة</div>')}
     </div>`;
   }else{
-    res='<div style="font-size:12px;color:#9fb3c8;margin-top:12px">اختر الموظف والشركة الجديدة لعرض الأثر على النسبتين.</div>';
+    res='<div style="font-size:12px;color:#9fb3c8;margin-top:12px">اختر الشركة والموظف والشركة الجديدة لعرض الأثر على النسبتين.</div>';
   }
-  const tbl=`<div style="margin-top:18px;font-size:13px;font-weight:700;color:var(--teal)">السعوديون (${saudis.length})</div>
-    <div style="overflow-x:auto;margin-top:6px"><table class="sz-tbl"><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>القسم</th><th>الحالة في التوطين</th><th>بداية العقد</th><th>أيام</th></tr></thead><tbody>${saudis.map((r,i)=>{const st=cnt[i];const dd=szDays(r.contractStart);return `<tr><td style="color:#9fb3c8">${i+1}</td><td style="font-weight:700">${szEsc(r.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.id)}</td><td style="color:#c3d2e3">${szEsc(r.dept||'—')}</td><td><span class="sz-tag sz-${st.k}">${st.t}</span></td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.contractStart||'—')}</td><td style="font-family:var(--mono)">${dd==null?'—':dd}</td></tr>`;}).join('')||'<tr><td colspan="7" style="color:#9fb3c8;padding:10px">لا يوجد سعوديون</td></tr>'}</tbody></table></div>`;
-  wrap.innerHTML=cards+sim+res+'</div>'+tbl+allTbl+notes;
+  const simBody=`<div class="sz-sim">
+    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
+    <div><div class="sz-lbl">من شركة</div><select class="sz-sel" onchange="szSet('src',this.value)">${opt(cos,SZ.src,'— اختر —')}</select></div>
+    <div><div class="sz-lbl">الموظف السعودي</div><select class="sz-sel" style="min-width:240px" onchange="szSet('emp',this.value)"><option value="">— اختر —</option>${saudis.map((r,i)=>`<option value="${szEsc(r.id)}"${r.id===SZ.emp?' selected':''}>${szEsc(r.name)}${cnt[i].c?'':' (غير محسوب)'}</option>`).join('')}</select></div>
+    <div><div class="sz-lbl">ينتقل إلى</div><select class="sz-sel" onchange="szSet('tgt',this.value)">${opt(tgtOpts,SZ.tgt,'— اختر —')}</select></div>
+    <button class="sz-btn" onclick="dlSz()">⬇ تنزيل Excel</button></div>${res}</div>`;
+  const sauBody=lid&&lc.id?`<div style="overflow-x:auto;margin-top:6px"><table class="sz-tbl"><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>القسم</th><th>الحالة في التوطين</th><th>بداية العقد</th><th>أيام</th></tr></thead><tbody>${lst.map((r,i)=>{const st=lcnt[i];const dd=szDays(r.contractStart);return `<tr><td style="color:#9fb3c8">${i+1}</td><td style="font-weight:700">${szEsc(r.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.id)}</td><td style="color:#c3d2e3">${szEsc(r.dept||'—')}</td><td><span class="sz-tag sz-${st.k}">${st.t}</span></td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.contractStart||'—')}</td><td style="font-family:var(--mono)">${dd==null?'—':dd}</td></tr>`;}).join('')||'<tr><td colspan="7" style="color:#9fb3c8;padding:10px">لا يوجد سعوديون</td></tr>'}</tbody></table></div>`:'<div class="sz-note">اختر شركة من الفلتر العلوي (أو من المحاكي) لعرض سعوديّيها.</div>';
+  wrap.innerHTML=`<div class="sz-kgrid">${cards}</div>`+
+    det('sim','🔁 محاكي نقل موظف سعودي',simBody)+
+    det('sau','👤 السعوديون'+(lc.id?' — '+szEsc(lc.name||lc.id)+' ('+lst.length+')':''),sauBody)+
+    det('all','📊 مقارنة كل الشركات',allBody)+
+    det('note','ℹ️ كيف تُحسب نسبة التوطين',noteBody);
 }
 
 function dlSz(){
@@ -1681,15 +1704,15 @@ function dlSz(){
   const rows=[['ملخص التوطين'],['الشركة','النطاق','النسبة المسجلة في قوى','النسبة من أعداد قوى','رصيد الاستقطاب ('+SZ_BAL_DATE+')','سعوديون (قوى)','غير سعوديين (قوى)','محسوبون','غير محسوبون']];
   gD().filter(c=>(c.qS+c.qN)>0).forEach(c=>{const sa=szSaudis(c.id).map(szState);const y=sa.filter(x=>x.c).length;rows.push([c.name||c.id,c.scope||'',c.caRaw||'',szFmt(szRate(c.qS,c.qN)),szBal(c.id),c.qS,c.qN,y,sa.length-y]);});
   rows.push([]);
-  const sc=cos.find(c=>c.id===SZ.src);
-  rows.push(['السعوديون — '+((sc&&sc.name)||SZ.src||'')],['الاسم','الهوية','القسم','الحالة','السبب','بداية العقد','أيام منذ البداية']);
-  szSaudis(SZ.src).forEach(r=>{const s=szState(r);rows.push([r.name,r.id,r.dept||'',s.t,s.s,r.contractStart||'',szDays(r.contractStart)==null?'':szDays(r.contractStart)]);});
+  const sc=cos.find(c=>c.id===szListId());
+  rows.push(['السعوديون — '+((sc&&sc.name)||szListId()||'')],['الاسم','الهوية','القسم','الحالة','السبب','بداية العقد','أيام منذ البداية']);
+  szSaudis(szListId()).forEach(r=>{const s=szState(r);rows.push([r.name,r.id,r.dept||'',s.t,s.s,r.contractStart||'',szDays(r.contractStart)==null?'':szDays(r.contractStart)]);});
   const R=szCalc();
   if(R){rows.push([]);rows.push(['محاكاة النقل — '+R.e.name+' ('+R.e.id+')']);rows.push(['الشركة','قبل','بعد','الفرق (نقطة)']);
     rows.push([R.s.name||R.s.id,szFmt(R.sB),szFmt(R.sA),R.st.c?R.dS:0]);rows.push([R.t.name||R.t.id,szFmt(R.tB),szFmt(R.tA),R.dT]);}
   const csv='﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  a.download='Saudization_'+String(SZ.src||'all').replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.download='Saudization_'+String(szListId()||'all').replace(/[^A-Za-z0-9_-]+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a);a.click();a.remove();
 }
 
