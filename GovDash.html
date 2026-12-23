@@ -1774,6 +1774,16 @@ function medCompute(scope){
 }
 function medSet(k,v){MED[k]=v;medDraw();}
 const medSc=()=>MED.co||cur;
+function medPlain(w){
+  w=String(w||'');
+  if(/غير موجود في قائمة الموظفين|في الوثيقة وليس في قائمة الموظفين/.test(w))return ['على وثيقة التأمين وليس في قائمة موظفينا','أضفه لقائمة الموظفين إن كان موظفاً، أو اطلب من التأمين إلغاءه'];
+  if(/موظف متوفى/.test(w))return ['موظف متوفى وما زال على الوثيقة','اطلب من التأمين إلغاء تغطيته'];
+  if(w==='موظف بلا تغطية')return ['في قائمة موظفينا وليس على وثيقة التأمين','أضفه إلى التأمين الطبي'];
+  if(w==='بدون رقم عضوية')return ['على الوثيقة بدون رقم عضوية','اطلب رقم العضوية من التأمين'];
+  if(w==='غير موزّع على فرع')return ['على الوثيقة لكن شركته/فرعه غير محدد','حدّد الشركة في عمود Company بتبويب Medical'];
+  if(/^شركته في التأمين تختلف/.test(w))return [w.replace('شركته في التأمين تختلف عن قائمة الموظفين','شركته على الوثيقة غير شركته في قائمة الموظفين'),'تأكد من الشركة الصحيحة وصحّح الخطأ'];
+  return [w,'راجع الحالة'];
+}
 const medCoList=()=>{const o=['Daem-RUH','Daem-KHB','Daem-JED','Daem-JED-branch','THG','TMSS','Al-Mumayaza','Modern-Baggage'];const have=new Set((MED.raw||[]).map(r=>r.co));const emp=MED.emp||{};const all=new Set([...[...have].filter(c=>emp[c]),...Object.keys(emp)]);return [...o.filter(c=>all.has(c)),...[...all].filter(c=>!o.includes(c))];};
 function medOpen(k){MED.o[k]=true;medDraw();setTimeout(()=>{const e=document.getElementById('medD_'+k);if(e)e.scrollIntoView({behavior:'smooth',block:'center'});},60);}
 const medNm=id=>{const c=co.find(x=>x.id===id);return c?(c.name||c.id):id;};
@@ -1790,11 +1800,11 @@ function medDraw(){
     ${kp('الموظفون المغطّون',X.covered+' من '+X.total,X.miss.length?'#2dd4bf':'#34d399',medPct(X.covered,X.total)+' تغطية','موظفون في قائمة الموظفين وعندهم عضوية')}
     ${kp('إجمالي التابعين',X.deps,'#a78bfa','عدد فقط','تابعو الموظفين المغطّين حسب Bupa')}
     ${kp('بلا تغطية',X.miss.length,X.miss.length?'#f87171':'#34d399',X.miss.length?'اضغط للعرض':'الكل مغطّى','موظفون في قائمتنا وليسوا في التأمين الطبي',X.miss.length?'flag':'')}
-    ${kp('تحتاج متابعة',nFlag,nFlag?'#fbbf24':'#34d399','يدوية وتلقائية','اضغط لعرض القائمة',nFlag?'flag':'')}
+    ${kp('تحتاج متابعة',nFlag,nFlag?'#fbbf24':'#34d399','تحتاج إجراءً منك','اضغط لعرض القائمة',nFlag?'flag':'')}
   </div>`;
   const det=(k,title,body)=>`<details class="sz-det" id="medD_${k}"${MED.o[k]?' open':''} ontoggle="MED.o.${k}=this.open"><summary>${title}</summary>${body}</details>`;
   const th=a=>'<thead><tr>'+a.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead>';
-  const flagBody=nFlag?`<div style="overflow-x:auto"><table class="sz-tbl">${th(['الشركة','الاسم','الهوية','رقم العضوية','السبب','النوع'])}<tbody>${X.flags.map(f=>`<tr><td>${szEsc(medNm(f.co))}</td><td style="font-weight:700">${szEsc(f.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(f.id)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(f.mem||'—')}</td><td>${szEsc(f.why)}</td><td><span class="sz-tag ${f.kind==='يدوية'?'sz-am':'sz-no'}">${f.kind}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="sz-note">لا توجد حالات تحتاج متابعة.</div>';
+  const flagBody=nFlag?`<div style="overflow-x:auto"><table class="sz-tbl">${th(['الشركة','الاسم','الهوية','رقم العضوية','الحالة','المطلوب'])}<tbody>${X.flags.map(f=>`<tr><td>${szEsc(medNm(f.co))}</td><td style="font-weight:700">${szEsc(f.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(f.id)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(f.mem||'—')}</td><td>${szEsc(medPlain(f.why)[0])}</td><td style="color:#fbbf24">${szEsc(medPlain(f.why)[1])}</td></tr>`).join('')}</tbody></table></div>`:'<div class="sz-note">لا توجد حالات تحتاج متابعة.</div>';
   const listBody=`<div style="overflow-x:auto"><table class="sz-tbl">${th(['#','الشركة','الاسم','الهوية','رقم العضوية','الوثيقة','الفئة','التابعون','بداية التغطية','ملاحظة'])}<tbody>${X.R.map((r,i)=>`<tr><td style="color:#9fb3c8">${i+1}</td><td>${szEsc(medNm(r.co))}</td><td style="font-weight:700">${szEsc(r.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.id)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.mem||'—')}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.pol||'—')}</td><td style="text-align:center">${szEsc(r.cls||'—')}</td><td style="text-align:center;font-family:var(--mono)">${r.deps}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.eff||'—')}</td><td>${r.note?`<span class="sz-tag sz-am">${szEsc(r.note)}</span>`:''}</td></tr>`).join('')||'<tr><td colspan="10" style="color:#9fb3c8;padding:10px">لا توجد بيانات</td></tr>'}</tbody></table></div>`;
   const cl=[...X.covCos].filter(c=>medSc()==='all'||c===medSc());
   const cosBody=`<div style="overflow-x:auto"><table class="sz-tbl">${th(['الشركة','الموظفون','المغطّون','نسبة التغطية','بلا تغطية','التابعون','تحتاج متابعة'])}<tbody>${cl.map(c=>{const Y=medCompute(c);return `<tr><td style="font-weight:700">${szEsc(medNm(c))}</td><td style="font-family:var(--mono)">${Y.total}</td><td style="font-family:var(--mono)">${Y.covered}</td><td style="font-family:var(--mono);color:var(--teal);font-weight:700">${medPct(Y.covered,Y.total)}</td><td style="font-family:var(--mono);color:${Y.miss.length?'#f87171':'#34d399'}">${Y.miss.length}</td><td style="font-family:var(--mono)">${Y.deps}</td><td style="font-family:var(--mono)">${Y.flags.length}</td></tr>`;}).join('')}</tbody></table></div>`;
@@ -1811,8 +1821,8 @@ function dlMed(){
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
   const X=medCompute(medSc());const rows=[['ملخص التأمين الطبي — '+(medSc()==='all'?'كل الشركات':medNm(medSc()))+' — الفئة: '+MED_CAT[MED.cat]],['الشركة','الموظفون','المغطّون','نسبة التغطية','بلا تغطية','التابعون','تحتاج متابعة']];
   [...X.covCos].filter(c=>medSc()==='all'||c===medSc()).forEach(c=>{const Y=medCompute(c);rows.push([medNm(c),Y.total,Y.covered,medPct(Y.covered,Y.total),Y.miss.length,Y.deps,Y.flags.length]);});
-  rows.push([],['تحتاج متابعة'],['الشركة','الاسم','الهوية','رقم العضوية','السبب','النوع']);
-  X.flags.forEach(f=>rows.push([medNm(f.co),f.name,f.id,f.mem,f.why,f.kind]));
+  rows.push([],['تحتاج متابعة'],['الشركة','الاسم','الهوية','رقم العضوية','الحالة','المطلوب']);
+  X.flags.forEach(f=>rows.push([medNm(f.co),f.name,f.id,f.mem,medPlain(f.why)[0],medPlain(f.why)[1]]));
   rows.push([],['قائمة المغطّين'],['الشركة','الاسم','الهوية','رقم العضوية','الوثيقة','الفئة','التابعون','بداية التغطية','ملاحظة']);
   X.R.forEach(r=>rows.push([medNm(r.co),r.name,r.id,r.mem,r.pol,r.cls,r.deps,r.eff,r.note]));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
