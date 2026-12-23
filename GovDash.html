@@ -293,6 +293,8 @@ body{background:linear-gradient(160deg,#1f4468 0%,#183a5b 50%,#1c4166 100%)!impo
 .sz-kpi{transition:transform .2s,box-shadow .2s,border-color .2s;cursor:default;border-top:3px solid var(--kc)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 14%,transparent),rgba(255,255,255,.03))!important}
 .sz-kpi:hover{transform:translateY(-3px);border-color:var(--kc)!important;box-shadow:0 8px 22px color-mix(in srgb,var(--kc) 28%,transparent)}
 .sz-kv{color:var(--kc)}
+.sz-dd{position:relative;min-width:280px;max-width:520px;display:inline-block;width:100%}.sz-dd-b{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0f2236;border:1px solid #3b5a7a;color:#9fb3c8;border-radius:10px;padding:10px 14px;font-size:13px;cursor:pointer;font-family:inherit;text-align:right}.sz-dd-b.has{color:#fff;font-weight:700;border-color:var(--teal)}.sz-dd-b:hover{border-color:var(--teal)}.sz-dd-p{display:none;position:absolute;z-index:40;top:100%;right:0;left:0;margin-top:4px;background:#0c1a2b;border:1px solid var(--teal);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:8px}.sz-dd.open .sz-dd-p{display:block}.sz-dd-q{width:100%;box-sizing:border-box;background:#0f2236;border:1px solid #3b5a7a;color:#fff;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:6px}.sz-dd-l{max-height:280px;overflow:auto}.sz-dd-i{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:#e8f0fa}.sz-dd-i:hover{background:rgba(45,212,191,.18)}.sz-dd-i.on{background:rgba(45,212,191,.12);font-weight:700}.sz-dd-i small{color:#9fb3c8;font-size:11px;font-family:var(--mono);direction:ltr}
+.sz-card{border:1px solid var(--b0);border-radius:12px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.02)}.sz-ch{font-size:14px;margin-bottom:8px}.sz-ch small{color:#9fb3c8;font-family:var(--mono);margin:0 8px}.sz-tg{font-size:11px;background:rgba(56,189,248,.18);color:#7dd3fc;border-radius:999px;padding:2px 10px}.sz-cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 16px;margin-bottom:8px}.sz-cg span{display:block;font-size:11px;color:#9fb3c8}.sz-cg b{font-size:13px;color:#fff}
 .sz-step{font-size:13px;font-weight:700;margin:14px 0 4px;padding-right:10px;border-right:3px solid var(--teal);color:#e8f0fa}.sz-step.sz-g{border-color:#34d399}.sz-step.sz-r{border-color:#f87171}.sz-step.sz-b{border-color:#38bdf8}
 .sz-chip b{display:block;font-size:13px;color:#fff}.sz-chip small{display:block;font-size:10.5px;color:#b6c6d8;font-family:var(--mono);margin-top:2px;direction:ltr}.sz-chip{border-radius:12px!important;padding:8px 14px!important;text-align:right}
 .sz-chip.src.on{background:rgba(248,113,113,.18)!important;border-color:#f87171!important}.sz-chip.tgt.on{background:rgba(52,211,153,.2)!important;border-color:#34d399!important}
@@ -1411,7 +1413,7 @@ function _crMatch(name){
   const list=(typeof co!=='undefined'?co:[]);
   return list.find(c=>_crNorm(c.name)===n||_crNorm(c.id)===n)||list.find(c=>{const m=_crNorm(c.name);return m&&(m.includes(n)||n.includes(m))&&!(m.includes('branch')!==n.includes('branch'));})||null;
 }
-function _crBuild(){
+function _crBuild(all){
   const hdr=(window._crHdr||[]).map(x=>String(x||'').toLowerCase());
   const col=re=>hdr.findIndex(h=>re.test(h));
   const iAct=col(/نشاط|انشط|أنشط|activit/),iDate=col(/إصدار|اصدار|تاريخ|issue|date/),iNote=col(/ملاحظ|note|مندوب|sales/);
@@ -1432,7 +1434,7 @@ function _crBuild(){
     const m=_crMatch(cells[0]);
     return {name:cells[0],id:m?m.id:'',cr,u700,date,act,
       scope:m?m.scope:'',rate:m?m.caRate:'',emp:m?m.gosi:'',sa:m?m.saudis:'',non:m?m.nonSaudi:''};
-  }).filter(r=>typeof cur==='undefined'||cur==='all'||r.id===cur);
+  }).filter(r=>all||typeof cur==='undefined'||cur==='all'||r.id===cur);
 }
 function dlCR(){
   const f=v=>(v===undefined||v===null||v==='N/A')?'':v;
@@ -1601,6 +1603,15 @@ const SZ_BAL_DATE='2026-12-14';
 const SZ_BAL={'THG':7,'TMSS':35,'Daem-JED':146,'Daem-JED-branch':3,'Daem-RUH':145,'Daem-KHB':145,'Al-Mumayaza':6,'Modern-Baggage':115};
 /* أعداد «معلومات الكيان الحالية» في قوى حين تختلف عن أعمدة G/H في الشيت: الرياض والخبر يعرضان نفس الأعداد (48 / 166) */
 const SZ_NIT={'Daem-RUH':[48,166],'Daem-KHB':[48,166]};
+SZ.dd=null;SZ.prof=null;
+const SZ_PROF=[
+ {re:/مبيعات|sales/i,n:'مهن المبيعات',p:'60%',min:3},
+ {re:/تسويق|marketing/i,n:'مهن التسويق',p:'60%',min:3},
+ {re:/مشاريع|project (manager|engineer|specialist)/i,n:'مهن إدارة المشاريع',p:'70%',min:3,from:'تبدأ 14 فبراير 2027'},
+ {re:/مهندس|engineer/i,n:'المهن الهندسية',p:'30%',min:5},
+ {re:/فني.*هندس|هندس.*فني|technician/i,n:'المهن الفنية الهندسية',p:'35%',min:5,from:'تبدأ 9 مايو 2027'},
+ {re:/مشتريات|purchas|procure/i,n:'مهن المشتريات',p:'راجع الدليل',min:null}
+];
 SZ.req=(()=>{try{return JSON.parse(localStorage.getItem('szReq')||'{}')||{};}catch(e){return {};}})();
 const szBal=id=>SZ_BAL[id]==null?'—':SZ_BAL[id];
 const szBalNote=id=>'';
@@ -1623,6 +1634,7 @@ const szForeign=id=>((SZ.data&&SZ.data[id])||[]).filter(r=>!szIsSaudi(r)&&String
 async function rSaudi(d){
   if(!$('szWrap'))return;
   SZ.data=await loadAllEmpData();
+  await szLoadProf();
   co.forEach(c=>{if(SZ_NIT[c.id]){c.qS=SZ_NIT[c.id][0];c.qN=SZ_NIT[c.id][1];}});
   const cos=szCos();
   if(!cos.length){$('szWrap').innerHTML='<div style="color:var(--t3);font-size:12px;padding:10px">لا توجد بيانات</div>';return;}
@@ -1641,6 +1653,30 @@ function szCb(el){
   ul.style.display='block';
 }
 function szCbHide(el){setTimeout(()=>{const u=el.closest('.sz-cb').querySelector('.sz-cbl');if(u)u.style.display='none';},150);}
+async function szLoadProf(){
+  if(SZ.prof)return;SZ.prof={};
+  try{
+    const res=await fetch(IQAMA_CSV_URL+'&t='+Date.now());const all=parseSimpleCSV(await res.text());
+    const h=(all[0]||[]).map(x=>String(x||'').toLowerCase());
+    const ip=h.findIndex(x=>/مهنة|profession|occupation|job|مسمى|وظيف/.test(x));
+    const ii=h.findIndex(x=>/^id$|هوية|iqama|إقامة|اقامة|id no|iqama no/.test(x));
+    if(ip<0||ii<0){SZ.profCol=false;return;}
+    SZ.profCol=true;
+    all.slice(1).forEach(r=>{const id=String(r[ii]||'').replace(/\D/g,'');if(id&&r[ip])SZ.prof[id]=String(r[ip]).trim();});
+  }catch(e){}
+}
+function szAct(id){
+  try{const a=[...new Set(_crBuild(true).filter(r=>r.id===id).map(r=>r.act).filter(Boolean))];return a.join(' / ');}catch(e){return '';}
+}
+function szDDt(b){const k=b.parentNode.dataset.key;SZ.dd=SZ.dd===k?null:k;szDraw();}
+function szDDf(inp){const q=inp.value.trim().toLowerCase();inp.parentNode.querySelectorAll('.sz-dd-i').forEach(i=>{i.style.display=(!q||i.dataset.t.includes(q))?'':'none';});}
+function szDDp(key,v){
+  if(key==='srcs'){szTog(v);return;}
+  SZ.dd=null;
+  if(key==='tgt'){szSet('tgt',v);return;}
+  const m=key.split('|');szPick(m[1],m[2],v);
+}
+document.addEventListener('mousedown',e=>{if(SZ.dd&&!e.target.closest('.sz-dd')){SZ.dd=null;if(typeof szDraw==='function'&&SZ.data)szDraw();}});
 function szTog(id){const i=SZ.srcs.indexOf(id);if(i>=0){SZ.srcs.splice(i,1);delete SZ.mv[id];}else SZ.srcs.push(id);SZ.src=SZ.srcs[0]||null;szDraw();}
 function szPick(id,k,v){SZ.mv[id]=SZ.mv[id]||{};SZ.mv[id][k]=v||null;szDraw();}
 const szListId=()=>cur!=='all'?cur:SZ.src;
@@ -1753,27 +1789,57 @@ function szDraw(){
     const tb=szRate(t.qS,t.qN);
     one=`<details class="sz-det" style="margin-top:12px"${SZ.o.one?' open':''} ontoggle="SZ.o.one=this.open"><summary>📏 أثر نقل شخص واحد (سعودي أو أجنبي) على كل شركة</summary><div style="overflow-x:auto"><table class="sz-tbl"><thead><tr><th>الشركة</th><th>الحالة</th><th>النسبة الآن</th><th>بسعودي واحد</th><th>بأجنبي واحد</th></tr></thead><tbody>${rowsO}<tr><td style="font-weight:700">${szEsc(t.name||t.id)}</td><td>دخول</td><td style="font-family:var(--mono)">${szFmt(tb)}</td>${cell(szRate(t.qS+1,t.qN),tb)}${cell(szRate(t.qS,t.qN+1),tb)}</tr></tbody></table></div><div class="sz-note">الأرقام بين القوسين = التغيّر بالنقطة المئوية. يُفترض أن الشخص محسوب حالياً في قوى.</div></details>`;
   }
-  const chipSub=c=>{const r=szRate(c.qS,c.qN);return szFmt(r)+' · '+c.qS+' سعودي / '+c.qN+' أجنبي';};
-  const tgtChips=cos.map(c=>`<button class="sz-chip tgt${SZ.tgt===c.id?' on':''}" onclick="szSet('tgt','${SZ.tgt===c.id?'':szEsc(c.id)}')"><b>${szEsc(c.name||c.id)}</b><small>${chipSub(c)}</small></button>`).join('');
-  const chips=cos.filter(c=>c.id!==SZ.tgt).map(c=>`<button class="sz-chip src${SZ.srcs.includes(c.id)?' on':''}" onclick="szTog('${szEsc(c.id)}')"><b>${szEsc(c.name||c.id)}</b><small>${chipSub(c)}</small></button>`).join('');
-  const picker=(c,k,selId)=>{
-    const arr=k==='s'?szSaudis(c.id):szForeign(c.id);const r=arr.find(x=>x.id===selId);
-    if(r)return `<div class="sz-pk"><span>${szEsc(r.name)}${szState(r).c?'':' <small style="color:#fbbf24">(غير محسوب)</small>'}</span><button title="إزالة" onclick="szPick('${szEsc(c.id)}','${k}','')">✕</button></div>`;
-    return `<div class="sz-cb" data-co="${szEsc(c.id)}" data-k="${k}"><input class="sz-sel" placeholder="ابحث بالاسم أو رقم الهوية… (${arr.length})" autocomplete="off" oninput="szCb(this)" onfocus="szCb(this)" onblur="szCbHide(this)"><ul class="sz-cbl"></ul></div>`;
+  const dd=(key,ph,items,sel,multi)=>{
+    const open=SZ.dd===key;
+    const selTxt=multi?(sel.length?sel.map(v=>(items.find(i=>i.v===v)||{}).t).filter(Boolean).join('، '):''):((items.find(i=>i.v===sel&&i.v!=='')||{}).t||'');
+    return `<div class="sz-dd${open?' open':''}" data-key="${szEsc(key)}"><button type="button" class="sz-dd-b${selTxt?' has':''}" onclick="szDDt(this)"><span>${selTxt?szEsc(selTxt):ph}</span><i>▾</i></button>
+      <div class="sz-dd-p"><input class="sz-dd-q" placeholder="🔍 ابحث بحرف أو اسم أو هوية…" oninput="szDDf(this)">
+      <div class="sz-dd-l">${items.map(i=>{const on=multi?sel.includes(i.v):sel===i.v&&i.v!=='';return `<div class="sz-dd-i${on?' on':''}" data-t="${szEsc((i.t+' '+(i.k||'')).toLowerCase())}" onclick="szDDp('${szEsc(key)}','${szEsc(i.v)}')"><span>${multi?(on?'☑ ':'☐ '):''}${szEsc(i.t)}</span>${i.sub?`<small>${szEsc(i.sub)}</small>`:''}</div>`;}).join('')}</div></div></div>`;
   };
+  const coItem=c=>({v:c.id,t:c.name||c.id,k:c.id,sub:szFmt(szRate(c.qS,c.qN))+' · '+c.qS+'/'+c.qN});
+  const empItems=(id,k)=>[{v:'',t:'— بدون —'},...(k==='s'?szSaudis(id):szForeign(id)).map(r=>({v:r.id,t:r.name,k:r.id,sub:(SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||(szState(r).c?'':'غير محسوب')}))];
   const srcRows=selSrc.map(c=>{
     const m=SZ.mv[c.id]||{};
     return `<div class="sz-srow"><div class="sz-sn">➖ ${szEsc(c.name||c.id)}</div>
-      <div><div class="sz-lbl">👤 السعودي</div>${picker(c,'s',m.s)}</div>
-      <div><div class="sz-lbl">🌍 غير السعودي</div>${picker(c,'f',m.f)}</div></div>`;
+      <div><div class="sz-lbl">👤 السعودي</div>${dd('m|'+c.id+'|s','اختر موظفاً سعودياً…',empItems(c.id,'s'),m.s||'',false)}</div>
+      <div><div class="sz-lbl">🌍 غير السعودي</div>${dd('m|'+c.id+'|f','اختر موظفاً غير سعودي…',empItems(c.id,'f'),m.f||'',false)}</div></div>`;
   }).join('');
+  /* بطاقات الموظفين */
+  const cand=[...new Set(['TMSS','THG','Al-Mumayaza',SZ.tgt].filter(Boolean))];
+  const profHint=(prof,sa)=>{
+    if(sa)return '<span style="color:#9fb3c8">سعودي — لا يخضع لحساب مهنة الإقامة</span>';
+    if(!prof)return '<span style="color:#fbbf24">يحتاج مهنته من الإقامة</span>';
+    const m=SZ_PROF.filter(x=>x.re.test(prof));
+    if(!m.length)return '<span style="color:#9fb3c8">لا تطابق القرارات المُدرجة (القائمة جزئية)</span>';
+    return m.map(x=>`<span style="color:#fbbf24">⚠ ضمن «${x.n}» (${x.p}${x.min?'، يسري إن كان في الكيان '+x.min+'+ عاملين بالمهنة':''}${x.from?'، '+x.from:''}) — تحقق من الدليل</span>`).join('<br>');
+  };
+  const card=(c,r,sa)=>{
+    const prof=sa?'':((SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||'');
+    const st=szState(r);const reg=pN(c.caRate);
+    const nowR=szRate(c.qS,c.qN),aftR=szRate(c.qS-(sa&&st.c?1:0),c.qN-(!sa&&st.c?1:0));
+    const rows=cand.filter(id=>id!==c.id).map(id=>cos.find(x=>x.id===id)).filter(Boolean).map(t=>{
+      const b=szRate(t.qS,t.qN),a2=szRate(t.qS+(sa?1:0),t.qN+(sa?0:1));
+      return `<tr><td style="font-weight:700">${szEsc(t.name||t.id)}</td><td style="font-size:11px;color:#c3d2e3;max-width:220px">${szEsc(szAct(t.id)||'— (غير مسجل في تبويب الأنشطة)')}</td><td style="font-family:var(--mono)" dir="ltr">${szFmt(b)}</td><td style="font-family:var(--mono)" dir="ltr">${szFmt(a2)} <span style="color:${col(dl(a2,b))};font-size:11px">(${sg(dl(a2,b))})</span></td><td style="font-size:11px">${profHint(prof,sa)}</td></tr>`;
+    }).join('');
+    return `<div class="sz-card"><div class="sz-ch"><b>${szEsc(r.name)}</b> <small dir="ltr">${szEsc(r.id)}</small> <span class="sz-tg">${sa?'سعودي':'غير سعودي'}</span></div>
+      <div class="sz-cg"><div><span>المسمى الوظيفي (حسب الإقامة)</span><b>${sa?'— (سعودي: لا إقامة)':szEsc(prof||'— غير متوفر')}</b></div>
+      <div><span>شركته الحالية</span><b>${szEsc(c.name||c.id)}</b></div>
+      <div><span>النسبة المحسوبة (من الأعداد)</span><b dir="ltr">${szFmt(nowR)} → بعد خروجه ${szFmt(aftR)}</b></div>
+      <div><span>النسبة المسجلة في قوى</span><b dir="ltr">${reg?reg+'%':'—'}</b></div>
+      <div style="grid-column:1/-1"><span>نشاط شركته</span><b style="font-weight:500">${szEsc(szAct(c.id)||'— (غير مسجل)')}</b></div></div>
+      ${st.c?'':'<div class="sz-w">غير محسوب حالياً (لا عقد ساري) فلا يؤثر خروجه</div>'}
+      <div style="overflow-x:auto"><table class="sz-tbl"><thead><tr><th>إذا نُقل إلى</th><th>نشاط الشركة</th><th>نسبتها الآن</th><th>بعد استقباله</th><th>قرارات المهن</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  };
+  let ecards='';
+  if(R){R.srcs.forEach(x=>{if(x.e)ecards+=card(x.c,x.e,true);if(x.f)ecards+=card(x.c,x.f,false);});}
+  if(ecards){ecards=`<details class="sz-det" style="margin-top:12px"${SZ.o.cards?' open':''} ontoggle="SZ.o.cards=this.open"><summary>🪪 بطاقة كل موظف: مهنته وشركته والبدائل (تسهيل · القابضة · المميزة)</summary>${ecards}<div class="sz-note">${SZ.profCol?'':'عمود المهنة غير موجود حالياً في تبويب الإقامات، فتظهر «غير متوفر». أضف عموداً باسم «المهنة» (Profession) بجانب الهوية. '}قرارات المهن مأخوذة من ملخصات الوزارة وهي قائمة جزئية، وتُطبَّق على مستوى الكيان إذا بلغ عدد العاملين في المهنة الحد الأدنى. لا يحسب المحاكي نسبة السعوديين في المهنة داخل الشركة الهدف، فتحقق منها قبل النقل.</div></details>`;}
   const simBody=`<div class="sz-sim">
-    <div class="sz-step sz-g">① الشركة الجديدة (المستقبِلة) — اختر واحدة</div>
-    <div class="sz-chips">${tgtChips}</div>
-    <div class="sz-step sz-r">② النقل من — اختر شركة أو أكثر</div>
-    <div class="sz-chips">${chips||'<span style="color:#9fb3c8;font-size:12px">اختر الشركة الجديدة أولاً</span>'}</div>
-    ${srcRows?'<div class="sz-step sz-b">③ اختر من ينتقل (ابحث بحرف من الاسم)</div>'+srcRows:''}
-    <div style="margin-top:10px"><button class="sz-btn" onclick="dlSz()">⬇ تنزيل Excel</button></div>${res}${one}</div>`;
+    <div class="sz-step sz-g">① الشركة الجديدة (المستقبِلة)</div>
+    ${dd('tgt','اختر الشركة الجديدة…',[{v:'',t:'— بدون —'},...cos.map(coItem)],SZ.tgt||'',false)}
+    <div class="sz-step sz-r">② النقل من (يمكن اختيار أكثر من شركة)</div>
+    ${SZ.tgt?dd('srcs','اختر شركة أو أكثر…',cos.filter(c=>c.id!==SZ.tgt).map(coItem),SZ.srcs,true):'<span style="color:#9fb3c8;font-size:12px">اختر الشركة الجديدة أولاً</span>'}
+    ${srcRows?'<div class="sz-step sz-b">③ اختر من ينتقل (افتح القائمة واكتب حرفاً)</div>'+srcRows:''}
+    <div style="margin-top:10px"><button class="sz-btn" onclick="dlSz()">⬇ تنزيل Excel</button></div>${res}${one}${ecards}</div>`;
   const nameTbl=(lst,lcnt,empty)=>`<div style="overflow-x:auto;margin-top:6px"><table class="sz-tbl"><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>القسم</th><th>الحالة في التوطين</th><th>بداية العقد</th><th>أيام</th></tr></thead><tbody>${lst.map((r,i)=>{const st=lcnt[i];const dd=szDays(r.contractStart);return `<tr><td style="color:#9fb3c8">${i+1}</td><td style="font-weight:700">${szEsc(r.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.id)}</td><td style="color:#c3d2e3">${szEsc(r.dept||'—')}</td><td><span class="sz-tag sz-${st.k}">${st.t}</span></td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.contractStart||'—')}</td><td style="font-family:var(--mono)">${dd==null?'—':dd}</td></tr>`;}).join('')||'<tr><td colspan="7" style="color:#9fb3c8;padding:10px">'+empty+'</td></tr>'}</tbody></table></div>`;
   const sauBody=lid&&lc.id?nameTbl(lst,lcnt,'لا يوجد سعوديون'):'<div class="sz-note">اختر شركة من الفلتر العلوي (أو من المحاكي) لعرض سعوديّيها.</div>';
   const frnBody=lid&&lc.id?nameTbl(flst,flcnt,'لا يوجد غير سعوديين'):'<div class="sz-note">اختر شركة من الفلتر العلوي (أو من المحاكي) لعرض غير السعوديين فيها.</div>';
