@@ -307,7 +307,8 @@ body{background:linear-gradient(160deg,#1f4468 0%,#183a5b 50%,#1c4166 100%)!impo
 .pc-chips{display:flex;gap:6px;flex-wrap:wrap}.pb{font-size:11.5px;padding:4px 12px;border-radius:999px;font-weight:600;white-space:nowrap}.pb.blue{background:rgba(56,189,248,.16);color:#7dd3fc}.pb.prof{background:rgba(167,139,250,.18);color:#c4b5fd}.pb.warn{background:rgba(251,191,36,.16);color:#fbbf24;cursor:help}.pb.ok{background:rgba(52,211,153,.15);color:#4ade80}.pb.gray{background:rgba(255,255,255,.08);color:#9fb3c8}
 .pc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.2)}.pc-meta span{display:block;font-size:11px;color:#9fb3c8;margin-bottom:3px}.pc-meta b{font-size:13px;color:#fff;font-weight:600}
 .pc-t{font-size:12px;color:#9fb3c8;margin:4px 0 8px;font-weight:700}.pc-alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.pa{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03)}.pa-n{font-weight:700;color:#fff;font-size:14px}.pa-f{display:flex;gap:6px;margin-top:10px}.pa-f button{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#c3d2e3;border-radius:8px;padding:5px 6px;font-size:11.5px;cursor:pointer;font-family:inherit}.pa-f button:hover{border-color:var(--teal)}.pa-f button.on.y{background:rgba(52,211,153,.2);border-color:#34d399;color:#4ade80;font-weight:700}.pa-f button.on.n{background:rgba(248,113,113,.2);border-color:#f87171;color:#ff8a8a;font-weight:700}
+.pa{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.03)}.pa-n{font-weight:700;color:#fff;font-size:14px}.pa-f{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.pb.bad{background:rgba(248,113,113,.18);color:#ff8a8a}.pb{cursor:help}
+.pa-f-old{display:flex;gap:6px;margin-top:10px}.pa-f button{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#c3d2e3;border-radius:8px;padding:5px 6px;font-size:11.5px;cursor:pointer;font-family:inherit}.pa-f button:hover{border-color:var(--teal)}.pa-f button.on.y{background:rgba(52,211,153,.2);border-color:#34d399;color:#4ade80;font-weight:700}.pa-f button.on.n{background:rgba(248,113,113,.2);border-color:#f87171;color:#ff8a8a;font-weight:700}
 .pa-act{font-size:11.5px;color:#9fb3c8;margin:3px 0 10px;min-height:16px}.pa-r{display:flex;align-items:center;gap:8px}.pa-r s{color:#7b8da3;font-family:var(--mono);font-size:13px}.pa-r i{color:#9fb3c8;font-style:normal}.pa-r b{font-family:var(--mono);font-size:19px;color:#fff}
 .sz-step{font-size:13px;font-weight:700;margin:14px 0 4px;padding-right:10px;border-right:3px solid var(--teal);color:#e8f0fa}.sz-step.sz-g{border-color:#34d399}.sz-step.sz-r{border-color:#f87171}.sz-step.sz-b{border-color:#38bdf8}
 .sz-chip b{display:block;font-size:13px;color:#fff}.sz-chip small{display:block;font-size:10.5px;color:#b6c6d8;font-family:var(--mono);margin-top:2px;direction:ltr}.sz-chip{border-radius:12px!important;padding:8px 14px!important;text-align:right}
@@ -1619,6 +1620,7 @@ const SZ_BAL={'THG':7,'TMSS':35,'Daem-JED':146,'Daem-JED-branch':3,'Daem-RUH':14
 const SZ_NIT={'Daem-RUH':[48,166],'Daem-KHB':[48,166]};
 SZ.dd=null;SZ.prof=null;SZ.cmp=[];SZ.fit=(()=>{try{return JSON.parse(localStorage.getItem('szFit')||'{}')||{};}catch(e){return {};}})();
 const SZ_PROF=[
+ {re:/محاسب|مراقب مالي|مدير مالي|مدير حسابات|مراجع حسابات/,n:'المهن المحاسبية',p:'40%',min:5,from:'منذ 27 أكتوبر 2025'},
  {re:/مبيعات|sales/i,n:'مهن المبيعات',p:'60%',min:3},
  {re:/تسويق|marketing/i,n:'مهن التسويق',p:'60%',min:3},
  {re:/مشاريع|project (manager|engineer|specialist)/i,n:'مهن إدارة المشاريع',p:'70%',min:3,from:'تبدأ 14 فبراير 2027'},
@@ -1626,6 +1628,37 @@ const SZ_PROF=[
  {re:/فني.*هندس|هندس.*فني|technician/i,n:'المهن الفنية الهندسية',p:'35%',min:5,from:'تبدأ 9 مايو 2027'},
  {re:/مشتريات|purchas|procure/i,n:'مهن المشتريات',p:'راجع الدليل',min:null}
 ];
+const SZ_ACT=[
+ {re:/محاسب|مالي|مراجع|محلل|مبرمج|شبكات|تقنية معلومات|موارد بشرية|إدار|ادار|سكرتير|(^|\s)كاتب|جامع بيانات|حفظ ملفات|مدخل بيانات|لغوي|اقتصاد|مدرب أعمال|مستشار|قانون|تجاري|حاسب/,act:null,n:'وظيفة مساندة'},
+ {re:/مبيعات|بائع|تسويق|مشتريات/,act:/تجارة|تجزئة|جملة|بيع|تسويق|توريد|استيراد|مبيعات|أغذية|مستلزمات|تموين|مساند/,n:'التجارة والتوريد'},
+ {re:/تنظيف|نظافة|منظف/,act:/نظافة|تنظيف|صيانة|مرافق|تشغيل|مساند|خدمات/,n:'النظافة والمرافق'},
+ {re:/تحميل|تنزيل|فرز|مستودع|مخزون/,act:/نقل|شحن|لوجست|تخزين|مستودع|توصيل|أمتعة|مناولة|مساند|تموين|خدمات/,n:'النقل والتخزين'},
+ {re:/انشاءات|إنشاءات|بناء|نجار|كهربائي|طلاء|مساح|سباك|تمديد|مليس|صيانة|تركيب|قوالب/,act:/مقاولات|إنشاء|بناء|تشييد|صيانة|كهرباء|تركيب|مرافق|تشغيل|مساند/,n:'المقاولات والصيانة'},
+ {re:/طباع/,act:/طباعة|دعاية|إعلان|نشر|تغليف/,n:'الطباعة'},
+ {re:/سائق/,act:/نقل|توصيل|شحن|لوجست|مرافق|تشغيل|خدمات|أمتعة|تأجير|مساند/,n:'النقل'}
+];
+function szFitCalc(prof,t){
+  if(!prof)return {k:'u',tx:'؟ غير محسوم',why:'مهنته غير متوفرة'};
+  const cl=SZ_ACT.find(x=>x.re.test(prof));
+  if(!cl)return {k:'u',tx:'؟ غير محسوم',why:'المهنة غير مصنفة في قواعد المطابقة'};
+  if(!cl.act)return {k:'y',tx:'✓ مطابق للنشاط',why:'وظيفة مساندة تناسب أي نشاط'};
+  const act=szAct(t.id);
+  if(!act)return {k:'u',tx:'؟ غير محسوم',why:'نشاط الشركة غير مسجل في تبويب الأنشطة'};
+  return cl.act.test(act)?{k:'y',tx:'✓ مطابق للنشاط',why:'النشاط: '+act}:{k:'n',tx:'✕ غير مطابق للنشاط',why:'نشاط الشركة ('+act+') لا يتضمن مجال «'+cl.n+'»'};
+}
+function szRestrict(prof,t){
+  const m=prof?SZ_PROF.filter(x=>x.re.test(prof)):[];
+  if(!m.length)return {k:'ok',tx:'✓ لا قيد توطين',why:'مهنته لا تدخل في قرارات التوطين المُدرجة'};
+  const list=(SZ.data&&SZ.data[t.id])||[];
+  let warn=null,okw=null;
+  m.forEach(x=>{
+    const ex=list.filter(r=>!szIsSaudi(r)&&x.re.test((SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||'')).length;
+    const after=ex+1;
+    if(!x.min||after>=x.min)warn=warn||{k:'warn',tx:'⚠ قيد توطين',why:x.n+' '+x.p+' — بعد النقل '+after+' أجنبي في المهنة'+(x.min?' (الحد '+x.min+')':'')+(x.from?' — '+x.from:'')};
+    else okw=okw||{k:'ok',tx:'✓ لا قيد توطين',why:x.n+': بعد النقل '+after+' فقط (الحد '+x.min+')'};
+  });
+  return warn||okw;
+}
 SZ.req=(()=>{try{return JSON.parse(localStorage.getItem('szReq')||'{}')||{};}catch(e){return {};}})();
 const szBal=id=>SZ_BAL[id]==null?'—':SZ_BAL[id];
 const szBalNote=id=>'';
@@ -1826,7 +1859,7 @@ function szDraw(){
       <div class="sz-dd-l">${items.map(i=>{const on=multi?sel.includes(i.v):sel===i.v&&i.v!=='';return `<div class="sz-dd-i${on?' on':''}" data-t="${szEsc((i.t+' '+(i.k||'')).toLowerCase())}" onclick="szDDp('${szEsc(key)}','${szEsc(i.v)}')"><span>${multi?(on?'☑ ':'☐ '):''}${szEsc(i.t)}</span>${i.sub?`<small>${szEsc(i.sub)}</small>`:''}</div>`;}).join('')}</div></div></div>`;
   };
   const coItem=c=>({v:c.id,t:c.name||c.id,k:c.id});
-  const empItems=(id,k)=>[{v:'__clear',t:'✕ مسح الاختيار'},...(k==='s'?szSaudis(id):szForeign(id)).map(r=>({v:r.id,t:r.name,k:r.id,sub:(SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||(szState(r).c?'':'غير محسوب')}))];
+  const empItems=(id,k)=>[{v:'__clear',t:'✕ مسح الاختيار'},...(k==='s'?szSaudis(id):szForeign(id)).map(r=>({v:r.id,t:r.name,k:r.id,sub:(SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||''}))];
   const srcRows=selSrc.map(c=>{
     const m=SZ.mv[c.id]||{};
     return `<div class="sz-srow"><div class="sz-sn">${szEsc(c.name||c.id)}</div>
@@ -1850,15 +1883,16 @@ function szDraw(){
     const nowR=szRate(c.qS,c.qN),aftR=szRate(c.qS-(sa&&st.c?1:0),c.qN-(!sa&&st.c?1:0));
     const alts=cand.filter(id=>id!==c.id).map(id=>cos.find(x=>x.id===id)).filter(Boolean).map(t=>{
       const b=szRate(t.qS,t.qN),a2=szRate(t.qS+(sa?1:0),t.qN+(sa?0:1));
-      const fk=r.id+'|'+t.id,fv=SZ.fit[fk]||'';
+      const fit=szFitCalc(prof,t),rs=szRestrict(prof,t);
+      const cl2={y:'ok',n:'bad',u:'gray'}[fit.k];
       return `<div class="pa"><div class="pa-n">${szEsc(t.name||t.id)}</div>
         <div class="pa-r" dir="ltr"><s>${szFmt(b)}</s><i>→</i><b>${szFmt(a2)}</b>${pill(dl(a2,b))}</div>
-        <div class="pa-f"><button class="${fv==='y'?'on y':''}" onclick="szFit('${szEsc(fk)}','y')">✓ مطابق</button><button class="${fv==='n'?'on n':''}" onclick="szFit('${szEsc(fk)}','n')">✕ غير مطابق</button></div></div>`;
+        <div class="pa-f"><span class="pb ${cl2}" title="${szEsc(fit.why)}">${fit.tx}</span><span class="pb ${rs.k}" title="${szEsc(rs.why)}">${rs.tx}</span></div></div>`;
     }).join('');
     const more=cos.filter(x=>x.id!==c.id&&x.id!==SZ.tgt).map(x=>`<button class="sz-chip cmp${SZ.cmp.includes(x.id)?' on':''}" onclick="szCmp('${szEsc(x.id)}')"><b>${SZ.cmp.includes(x.id)?'✓ ':'+ '}${szEsc(x.name||x.id)}</b></button>`).join('');
     return `<div class="pc"><div class="pc-top"><div class="pc-av">${szEsc(ini(r.name))}</div>
       <div class="pc-id"><div class="pc-nm">${szEsc(r.name)}</div><div class="pc-sub" dir="ltr">${szEsc(r.id)}${nat?' · '+szEsc(nat):''}</div></div>
-      <div class="pc-chips"><span class="pb blue">${sa?'سعودي':'غير سعودي'}</span>${prof?`<span class="pb prof">${szEsc(prof)}</span>`:''}${badge(prof,sa)}</div></div>
+      <div class="pc-chips"><span class="pb blue">${sa?'سعودي':'غير سعودي'}</span>${prof?`<span class="pb prof">${szEsc(prof)}</span>`:''}</div></div>
       <div class="pc-meta"><div><span>شركته الحالية</span><b>${szEsc(c.name||c.id)}</b></div>
         <div><span>نسبة شركته عند خروجه</span><b dir="ltr">${szFmt(nowR)} ← ${szFmt(aftR)}</b></div>
 </div>
@@ -1868,7 +1902,7 @@ function szDraw(){
   };
   let ecards='';
   if(R){R.srcs.forEach(x=>{x.e.forEach(r=>{ecards+=card(x.c,r,true);});x.f.forEach(r=>{ecards+=card(x.c,r,false);});});}
-  if(ecards){ecards=`<details class="sz-det" style="margin-top:12px"${SZ.o.cards?' open':''} ontoggle="SZ.o.cards=this.open"><summary>🪪 بطاقات الموظفين — المهنة والبدائل</summary>${ecards}</details>`;}
+  if(ecards){ecards=`<div class="sz-step sz-b" style="margin-top:18px">بطاقات الموظفين</div>${ecards}`;}
   const simBody=`<div class="sz-sim">
     <div class="sz-step sz-g">① الشركة الجديدة</div>
     ${dd('tgt','اختر الشركة الجديدة…',[{v:'',t:'— بدون —'},...cos.map(coItem)],SZ.tgt||'',false)}
