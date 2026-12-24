@@ -691,7 +691,9 @@ function filterModal(filter,btn){
   renderEmpTable(window._empData||[],filter);
 }
 
+const esc2=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderEmpTable(data,filter){
+  if(typeof szLoadProf==='function'&&!(typeof SZ!=='undefined'&&SZ.prof)){szLoadProf().then(()=>renderEmpTable(data,filter)).catch(()=>{});}
   let rows=data;
   if(filter==='matched')rows=data.filter(r=>isMatchedStatus(r.status));
   else if(filter==='issues')rows=data.filter(r=>!isMatchedStatus(r.status));
@@ -710,6 +712,7 @@ function renderEmpTable(data,filter){
           <th>#</th>
           <th>الاسم</th>
           <th>القسم</th>
+          <th>المسمى الوظيفي</th>
           <th>رقم الهوية</th>
           <th>GOSI</th>
           <th>Qiwa</th>
@@ -728,6 +731,7 @@ function renderEmpTable(data,filter){
             <td style="font-family:var(--mono);font-size:10px;color:var(--t3)">${i+1}</td>
             <td style="font-weight:600;color:var(--t1)">${r.name}</td>
             <td style="font-size:11px;color:var(--t2)">${r.dept||'—'}</td>
+            <td style="font-size:11px;color:#c4b5fd">${esc2(typeof szTitleOf==='function'?szTitleOf(r):'')||'—'}</td>
             <td style="font-family:var(--mono);font-size:10px;color:var(--t2)">${r.id}</td>
             <td style="text-align:center"><span style="font-family:var(--mono);font-size:10px;color:${gosiC}">${r.gosi||'—'}</span></td>
             <td style="text-align:center"><span style="font-family:var(--mono);font-size:10px;color:${qiwaC}">${r.qiwa||'—'}</span></td>
@@ -1619,6 +1623,24 @@ const SZ_BAL={'THG':7,'TMSS':35,'Daem-JED':146,'Daem-JED-branch':3,'Daem-RUH':14
 /* أعداد «معلومات الكيان الحالية» في قوى حين تختلف عن أعمدة G/H في الشيت: الرياض والخبر يعرضان نفس الأعداد (48 / 166) */
 const SZ_NIT={'Daem-RUH':[48,166],'Daem-KHB':[48,166]};
 SZ.dd=null;SZ.prof=null;SZ.cmp=[];SZ.fit=(()=>{try{return JSON.parse(localStorage.getItem('szFit')||'{}')||{};}catch(e){return {};}})();
+const SZ_TTL={"ahmed alghamdi omar zamri":"HR Manager","almuaraie bandar mohammed saeed":"Chief Operations Officer","abdulrahim ahmed rafiq rahim":"Project Manager","abdullah abdulmutalib ahmed aljahdali":"Operations & Government Relations Coordinator","fathi hassan yasir":"Senior Support Specialist","khaja mohammed shameemuddin":"Systems Software Engineer","ahmed kutty shafeeque":"Assistant Manager","abdelrahim belalhisham mohanad":"Group Financial Controller","alghamdi ali saad ziyad":"Supervisor","ali merai merai najea":"Government Relations Officer","abdat alaa faisalsaeed":"Administration Officer","algufaidi mohammad saud sultan":"Planning and Development Manager","neil patata pilson":"Electrical Technician","jose jr nunez":"Electrical Technician","abdulaziz aljahdali hamed ibrahim":"Quality environment and water specialist","maram naif qutub sadaqa":"Project Manager","andy barayoga villegas":"Maintenance Supervisor","ashour faisalmohammed":"Supervisor","khatri uttam":"Car Wash Labor","arejay bonita gajardo":"Supervisor","abdullah algharawie daifallah":"Security Guard","ali ali hasan hasmat":"General Duty Assistant","alam anwar hossain jahangir":"General Duty Assistant","hossain md mukbul":"General Duty Assistant","ghilan mohammed rizq":"Tea Boy","ahmed ahmed haris mahmood":"Head of Planning & Investment","hussain iqbal muhammad muhammad wajahat":"Assistant Manager","deshmukh khan khan mohsin sabihuddin":"Financial Analyst Specialist","ahmed almuwallad mohammed sami":"Security Guard","ali marie naji yahia":"Security Guard","dammaj faisalabdulrahman musad":"Finance Manager","bander faisalmohammed zaidan":"Administration Officer","bonita gajardo jeffrey":"Project Assistant Coordinator","ahmed ahmed baqtiyar layeeq":"Senior Accountant","ibrahim mohamed negiyat":"Female Cleaner","gilan mohammed rezq tareq":"Male Cleaner","khan khan muhammad nasir saifuallah":"Assistant Manager","alrashedi faid salwa soliman":"Customer Services Officer","ali foussari sougui souleyman":"Driver","bahadur suk titung":"Car Wash Labor","abdullah alsaleh nesreen salman":"Customer Services Officer","abdulaziz alanoud alotaibi turki":"Manager - Customer Services","althawadi mohammed naseebah othman":"Customer Services Officer","bahari farok ghofran":"Team Leader","atienza jojo tayag":"Team Leader","haroon pallikkal rasheed":"Customer Services Officer","abdul basit cheenikkal":"Team Leader","abdulla jabrel mohammed":"Customer Services Officer","ahmed fok sougui yosko":"Sr. Operation Officer","anas mohammed sadik seyid":"Team Leader","abdin farooq ul zain":"Team Leader","abdul shaikh siddik sultana":"Team Leader","inam rehman rehman riaz s syed ur ur":"Customer Services Officer","m mohammed rana rana rizwan yousaf":"Team Leader","alayon jhun norico reil":"Operation Officer","gamalmohammed hady hamis":"Operation Manager","ahmed khan khan zaheer zareef":"Officer Sales","glua gocalin rommel":"Operation Officer","gulam khan rehan":"Operation Officer","habibur islam nazrul rahman":"Car Wash Labor","jonathan lim sayson":"Operation Officer","elnas leo madelo":"Operation Officer","amrutha parasad peru puray":"Deputy Manager","siyas sulaiman":"Operation Officer","kappilakath mohammed shafeek":"Operation Officer","muhammed roshan ullattupara":"Team Leader","ameen mohammed pakkiyan yousuf":"Operation Officer","afsalthattarakkadan anil babu":"Accountant","ali bilalmohammed kalakappara":"Operation Officer","maliyekkal shamsudheen thaikandy":"Team Leader","abdullah esraa osman":"Sr. Operation Officer","eranhikkal moyin sajid":"Sr. Operation Officer","anzalibrahim kutty vathimattom":"Team Leader","akkarammal mohammed sibil":"Operation Officer","fousan hussain pathoor":"Operation Officer","ashik mohamed":"Team Leader","muhammed salahudeen shafi":"Team Leader","ashif vallikappatta":"Team Leader","mohammed nabeel nalakath":"Operation Officer","miah romzan":"Car Wash Labor","abyah alhassan alsharif muhammad":"Language Specialist","evangeline payapaya silab":"Sr. Operation Officer","galarse mae montilla rileth":"Operation Officer","bucaneg corpuz grace":"Operation Officer","mojumder sanjit":"Crew Mep","jangir jitendra kumar":"Crew Carpentry","chaudhary sunilkumar":"Crew Warehouse","kumar majhi shambhu":"Crew Structure","arun gauli":"Crew Tailoring","bahadur ratna shrestha":"Crew Tailoring","amrit kumar majhi":"Crew Structure","hemant khan kumar":"Crew Structure","kamlesh kumar":"Crew Carpentry","lama ram singh":"Crew Structure","ansari mumtaj":"Sr. Crew Structure","aboothahir kallu valappil":"Crew Furniture","chand mahato puran":"Crew Structure","ahmad khurshid rehman saif ur":"Operation Officer","basem kamalsayed shahat":"Business Analyst","adhikari dipendra":"Driver","mahmood omar qasier saad":"Operation Officer","abd ahmad alkhateeb almaqsood":"Sr. Manager","akbar khan mohammad":"Operation Officer","bilalsab haleem":"Operation Officer","sunil suvarna vasantha":"Crew Mep","kaunain syed":"Operation Officer","muhammad rizwan said ullah":"Qhse Officer","burhan fotowi mohamed yousif":"Operation Planner","ahmed chamundi tafheem":"Operation Officer","jangir omprakash":"Crew Carpentry","bhanwar lalpuran mal":"Crew Carpentry","faruq md omer":"Crew Structure","ali ali cidrik mortuz":"Crew Structure","rojan tamang":"Crew Structure","chandra gurung man":"Crew Warehouse","habibur hossain rahman rana":"Crew Structure","jaynalabedin mohammad mustafa":"Crew Structure","deepak yadav":"Crew Carpentry","kizhakke purakkal sreenivasan":"Crew Carpentry","onden sooraj":"Crew Carpentry","adalat khan":"Crew Painters","indra jeet":"Crew Carpentry","nihalmohammad sarang sharif":"Crew Painters","khan salman":"Crew Carpentry","joshy raveendran santha":"Crew Painters","mustopha shehu taiye":"Car Wash Labor","alam jhangir mizanur":"Car Wash Labor","alam md morsed rokey":"General Duty Assistant","alape kumar rachan":"Crew Mep","ahmad meraj":"Crew Tailoring","abdulla akwil sheik":"Operation Officer","jalil rahil":"Operation Officer","elsherbeni islam mosbah yehya":"Crew Mep","akhtar akhtar hafiz muhammad muhammad usama":"Crew Furniture","hossain monjil":"Car Wash Labor","hashmil kurukkan":"Operation Officer","abdulrahman alamoudi mariyam saeed":"Marketing Specialist","mahato raju":"Crew Structure","kumar sanjai yadaw":"Crew Painters","dashrath sahani":"Crew Carpentry","anzia hakkim":"Operation Officer","faisalabdul mohamed salam":"Operation Officer","abdullah kalifathullah umar":"Operation Officer","chelathadathil faslu rahman":"Operation Officer","sagar shrestha":"Crew Tailoring","ahmad bhutta salman shabbir":"Operation Officer","abid bannur raheem roshan":"Team Leader - Logistics","ahmed irfan mohammad":"Operation Officer","abdelrahman hussien mahmoud mahmoud":"Operation Officer","anand girish rane":"Operation Manager","abhisek nishad":"Crew Carpentry","afeef mohammed srambikkal":"Operation Officer","mohammed shafras sharifdeen":"Operation Officer","hussain muhammad nujumudeen":"Operation Officer","abdul fashil hasan nazeem":"Operation Officer","hassan kashif muhammad qayyum":"Document Controller","pasha zubair":"Operation Officer","karthick nandagopal":"Deputy Manager","jainulabideen":"Deputy Manager","hussain muqtar shaik":"Operation Officer","kumar sah sambhu":"Car Wash Labor","bahadur basnet bhaim":"Car Wash Labor","khawas krishna":"Car Wash Labor","abdul alam didar didar":"Car Wash Labor","abu kowser":"Car Wash Labor","jabbar zeeshan":"Crew Manager","aboobacker ibrahim thoufique":"Operation Officer","choorappulan yasir":"Operation Officer","mahendra singh":"Crew Carpentry","ajeet kumar yadav":"Crew Painters","alam mohammed":"Crew Painters","ashraf mohammad uddin":"Senior Foremen - Electrical","alam jahedul mohammed":"AC Technician Crew","kumar mukesh":"Crew Carpentry","anthony cuadrante joseph villamor":"Supervisor","jangir kumar pawan":"Team Leader - Carpentry","katwaru kishor prasad raj":"Crew Painters","kumar ravindra yadav":"Crew Painters","kumar sunny":"Crew Painters","nellankara sivaraman vinod":"Crew Carpentry","buddhi gurung jung":"Electrical Technician - Interiors","pardeep singh":"Foremen - Carpentry","manoj viswambharam":"Crew Carpentry","mohammed mohammed sabeel siraj":"Operation Officer","abdulqader alamoudi ali ghufran":"HR Cordinator","muringoli nejeer puthiyapura":"Operation Officer","aldalaan areej mansoor saleh":"Marketing Specialist","casamayor epe jefferson":"Operation Officer","ghouri mohammed sajid":"Operation Officer","alghamdi khalaf mashni ruba":"Marketing Specialist","ahmed ashwaq bahaidrah omar":"Marketing Specialist","abdelghaffar abdellatif abdellatif abdelsalam":"Supervisor","rizwan shegunshi":"Operation Officer","anas mahmood":"Operation Officer","mohammed mohammed pasha sameed sohel":"Operation Officer","ahmad ahmad mansoor manzoor":"Operation Officer","alghamdi khalaf mashni mubarak":"Marketing Specialist","hafis kunnummal muhammed":"Production Manager","sujit thakur":"Production Manager","lalchand sharma":"Team Leader - Carpentry","ramesh vishwakarma":"Team Leader - Carpentry","enrico louw":"Project Manager","din mohammad nizam uddin":"Storekeeper","khader mohammed panalam sadik":"Operation Officer","abdul azeez mohamed suhail":"Operation Officer","abdulrahman alamoudi maha saeed":"HR Supervisor","rajesh rego sylvester":"Plumber & Electrician Crew","miah somun":"Crew Warehouse","ibrahim mosly soliman":"Project Coordinator","abdulrahman dareen khiami mohammed":"Group Human Capital Manager","hashim mazin padinhar":"Operation Officer","almansour hassan mohammed norah":"Marketing Specialist","aldosri haya jaser n":"Sales representative","ali alsari amjad mossfir":"Sales representative","alhutaylah batool mana mesfer":"Sales representative","ali almansour mana saleh":"Sales representative","abbas hayat juri mohammad":"Data Entry","ahmed fatimah hazazi yahya":"Sales representative","alanazi r swaid waoud":"Sales representative","alasmari jory mohammed saad":"Sales representative","aljohani atiqah muhanna":"Sales representative","alyami hussain mona salem":"Sales representative","alharbi lamyaa musaad":"Sales representative","alrashidi maymunah nafea":"Data Collector","almatared lamar saleh":"Sales representative","niju sudevan":"Painter - Spray Paint","abdul salman shafee":"Deputy Manager - Operation","kumar manoj":"Carpenter","abdul ishfaq muhammad sattar":"Storekeeper","banty husain sadik":"Team Leader - Carpentry","ahmad ehsanullah hussnain":"Carpenter","harish kumar":"Team Leader Electricals","mangattu mohammed paramban rashid":"Officer Sales","ahmath sahan sathikeen":"Quantity Surveyor","mohammad nsar wejdan":"Sales representative","ghamil hamed mufeed naji":"Driver","abdulrahman alshamrani ghadh saad":"Data Entry","alobaid rayan yousef":"Data Entry","almulayh dawood mulayh":"Data Entry","alsulaiman amjad ojaym":"Language Specialist","alyami mohammed refah":"Data Entry","alsalem mohammed norah":"Data Entry","alghamdi khamis mona":"Data Entry","alghamdi asma hasen":"Data Entry","abusaq ibraheem sarah":"Data Entry","abdulrahman alzahrani rahaf":"Data Entry","alowaydhah bandar rimas":"Data Entry","alzahrani saud wasaef":"Data Entry","chandrasenan sajeev":"Painter - Spray Paint","ali hassan ijaz":"Painter - Spray Paint","lal shyam":"Carpenter","ajay kumar":"Electrical Technician","amin muhammad ullah yousaf":"Driver","alsalem faraj rabiah":"Data Entry","alsulaiman mahdi wadha":"Data Entry","abdul abdullah alghamdi aziz mohammed":"Administration and Facility Supervisor","salahuddin seemaa younis yousuf":"Employee Relations Manager","abdullah ahmed mohtaseb yousef":"Chief Executive Officers","ahmed irfan zaid":"Business Analyst","abualwah ali mohammad osama":"Technology Business Solution Manager"};
+const szTk=s=>String(s||'').toLowerCase().replace(/al-/g,'al').replace(/al /g,'al').replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+const szTKey=s=>szTk(s).sort().join(' ');
+const SZ_TTLC={};
+function szHRTitle(name){
+  const k=szTKey(name);if(!k)return '';
+  if(k in SZ_TTL)return SZ_TTL[k];
+  if(k in SZ_TTLC)return SZ_TTLC[k];
+  const a=new Set(k.split(' '));let hit=[];
+  for(const kk in SZ_TTL){const b=kk.split(' ');const n=b.filter(t=>a.has(t)).length;const mn=Math.min(a.size,b.length);if(n>=2&&n===mn&&(n>=3||mn===a.size&&mn===b.length))hit.push(kk);}
+  return SZ_TTLC[k]=(hit.length===1?SZ_TTL[hit[0]]:'');
+}
+const SZ_TTLID={"1000723039":"Chief Operations Officer","1056006305":"Operations & Government Relations Coordinator","2028740302":"Senior Support Specialist","2212090878":"Assistant Manager","1072611591":"Planning and Development Manager","2411900109":"Electrical Technician","1095475321":"Quality environment and water specialist","1079530737":"Administration Officer","1004834980":"Customer Services Officer","1093286746":"Customer Services Officer","1086307442":"Team Leader","2420792992":"Team Leader","2425782352":"Team Leader","2355846532":"Customer Services Officer","2275279277":"Operation Manager","2276490949":"Officer Sales","2509701898":"Deputy Manager","2510915446":"Operation Officer","1092246048":"Language Specialist","2494688761":"Business Analyst","1102834767":"Marketing Specialist","2569161694":"Crew Carpentry","2558904658":"Operation Officer","2571725551":"Operation Officer","2585886753":"Crew Carpentry","1029949979":"Marketing Specialist","1077528543":"Marketing Specialist","2602681815":"Production Manager","1103766992":"Sales representative","1104401912":"Sales representative","1130505132":"Sales representative","1086322276":"Sales representative","1080881103":"Sales representative","1142955010":"Sales representative","2587460763":"Carpenter","2256552262":"Driver","1094823406":"Data Entry","1102944962":"Data Entry","1023567389":"Data Entry","1015625492":"Data Entry","1104731961":"Data Entry","1074456193":"Data Entry","1126556297":"Data Entry","1144234471":"Data Entry","1089078016":"Data Entry","2584590778":"Painter - Spray Paint","2520343282":"Driver","1064919689":"Data Entry","1095900864":"Data Entry","1002767349":"Chief Executive Officers","1105454712":"Technology Business Solution Manager"};
+function szTitleOf(r){
+  const key=String(r.id).replace(/\D/g,'');
+  const ip=(SZ.prof&&SZ.prof[key])||'';
+  return ip||SZ_TTLID[key]||szHRTitle(r.name);
+}
 const SZ_PROF=[
  {re:/محاسب|مراقب مالي|مدير مالي|مدير حسابات|مراجع حسابات/,n:'المهن المحاسبية',p:'40%',min:5,from:'منذ 27 أكتوبر 2025'},
  {re:/مبيعات|sales/i,n:'مهن المبيعات',p:'60%',min:3},
@@ -1629,13 +1651,14 @@ const SZ_PROF=[
  {re:/مشتريات|purchas|procure/i,n:'مهن المشتريات',p:'راجع الدليل',min:null}
 ];
 const SZ_ACT=[
- {re:/محاسب|مالي|مراجع|محلل|مبرمج|شبكات|تقنية معلومات|موارد بشرية|إدار|ادار|سكرتير|(^|\s)كاتب|جامع بيانات|حفظ ملفات|مدخل بيانات|لغوي|اقتصاد|مدرب أعمال|مستشار|قانون|تجاري|حاسب/,act:null,n:'وظيفة مساندة'},
- {re:/مبيعات|بائع|تسويق|مشتريات/,act:/تجارة|تجزئة|جملة|بيع|تسويق|توريد|استيراد|مبيعات|أغذية|مستلزمات|تموين|مساند/,n:'التجارة والتوريد'},
- {re:/تنظيف|نظافة|منظف/,act:/نظافة|تنظيف|صيانة|مرافق|تشغيل|مساند|خدمات/,n:'النظافة والمرافق'},
- {re:/تحميل|تنزيل|فرز|مستودع|مخزون/,act:/نقل|شحن|لوجست|تخزين|مستودع|توصيل|أمتعة|مناولة|مساند|تموين|خدمات/,n:'النقل والتخزين'},
- {re:/انشاءات|إنشاءات|بناء|نجار|كهربائي|طلاء|مساح|سباك|تمديد|مليس|صيانة|تركيب|قوالب/,act:/مقاولات|إنشاء|بناء|تشييد|صيانة|كهرباء|تركيب|مرافق|تشغيل|مساند/,n:'المقاولات والصيانة'},
- {re:/طباع/,act:/طباعة|دعاية|إعلان|نشر|تغليف/,n:'الطباعة'},
- {re:/سائق/,act:/نقل|توصيل|شحن|لوجست|مرافق|تشغيل|خدمات|أمتعة|تأجير|مساند/,n:'النقل'}
+ {re:/مبيعات|بائع|تسويق|مشتريات|sales|marketing|purchas|procure/i,act:/تجارة|تجزئة|جملة|بيع|تسويق|توريد|استيراد|مبيعات|أغذية|مستلزمات|تموين|مساند|خدمات/,n:'التجارة والتوريد'},
+ {re:/تنظيف|نظافة|منظف|clean|tea boy|car wash|general duty|janitor|housekeep/i,act:/نظافة|تنظيف|صيانة|مرافق|تشغيل|مساند|خدمات|غسيل/,n:'النظافة والمرافق'},
+ {re:/حارس|أمن|security guard|guard/i,act:/أمن|حراس|مرافق|تشغيل|مساند|خدمات/,n:'الحراسة والأمن'},
+ {re:/تحميل|تنزيل|فرز|مستودع|مخزون|storekeeper|warehouse|loader/i,act:/نقل|شحن|لوجست|تخزين|مستودع|توصيل|أمتعة|مناولة|مساند|تموين|خدمات/,n:'النقل والتخزين'},
+ {re:/انشاءات|إنشاءات|بناء|نجار|كهربائي|طلاء|مساح|سباك|تمديد|مليس|صيانة|تركيب|قوالب|carpent|painter|crew|mep|electric|plumb|mason|technician/i,act:/مقاولات|إنشاء|بناء|تشييد|صيانة|كهرباء|تركيب|مرافق|تشغيل|مساند|خدمات/,n:'المقاولات والصيانة'},
+ {re:/طباع|print/i,act:/طباعة|دعاية|إعلان|نشر|تغليف/,n:'الطباعة'},
+ {re:/سائق|driver/i,act:/نقل|توصيل|شحن|لوجست|مرافق|تشغيل|خدمات|أمتعة|تأجير|مساند/,n:'النقل'},
+ {re:/محاسب|مالي|مراجع|محلل|مبرمج|شبكات|تقنية معلومات|موارد بشرية|إدار|ادار|سكرتير|(^|\s)كاتب|جامع بيانات|حفظ ملفات|مدخل بيانات|لغوي|اقتصاد|مدرب أعمال|مستشار|قانون|تجاري|حاسب|account|financ|controller|human|hr\b|admin|data entry|data collector|secretar|customer serv|language|analyst|software|system|technology|government relations|manager|director|chief|officer|supervisor|coordinator|team leader|specialist|deputy|assistant|executive|ceo|planning|quality|employee relations|support/i,act:null,n:'وظيفة مساندة'}
 ];
 function szFitCalc(prof,t){
   if(!prof)return {k:'u',tx:'؟ غير محسوم',why:'مهنته غير متوفرة'};
@@ -1652,9 +1675,9 @@ function szRestrict(prof,t,cur){
   const list=(SZ.data&&SZ.data[t.id])||[];
   let warn=null,okw=null;
   m.forEach(x=>{
-    const ex=list.filter(r=>!szIsSaudi(r)&&x.re.test((SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||'')).length;
+    const ex=list.filter(r=>x.re.test(szTitleOf(r))).length;
     const after=cur?ex:ex+1;
-    if(!x.min||after>=x.min)warn=warn||{k:'warn',tx:'⚠ قيد توطين',why:x.n+' '+x.p+' — '+(cur?'حالياً ':'بعد النقل ')+after+' أجنبي في المهنة'+(x.min?' (الحد '+x.min+')':'')+(x.from?' — '+x.from:'')};
+    if(!x.min||after>=x.min)warn=warn||{k:'warn',tx:'⚠ قيد توطين',why:x.n+' '+x.p+' — '+(cur?'حالياً ':'بعد النقل ')+after+' عامل في المهنة'+(x.min?' (الحد '+x.min+')':'')+(x.from?' — '+x.from:'')};
     else okw=okw||{k:'ok',tx:'✓ لا قيد توطين',why:x.n+': '+(cur?'حالياً ':'بعد النقل ')+after+' فقط (الحد '+x.min+')'};
   });
   return warn||okw;
@@ -1866,7 +1889,7 @@ function szDraw(){
       <div class="sz-dd-l">${(multi?[...items.filter(i=>sel.includes(i.v)),...items.filter(i=>!sel.includes(i.v))]:items).map(i=>{const on=multi?sel.includes(i.v):sel===i.v&&i.v!=='';return `<div class="sz-dd-i${on?' on':''}" data-t="${szEsc((i.t+' '+(i.k||'')).toLowerCase())}" onclick="szDDp('${szEsc(key)}','${szEsc(i.v)}')"><span>${multi?(on?'☑ ':'☐ '):''}${szEsc(i.t)}</span>${i.sub?`<small>${szEsc(i.sub)}</small>`:''}</div>`;}).join('')}</div></div></div>`;
   };
   const coItem=c=>({v:c.id,t:c.name||c.id,k:c.id});
-  const empItems=(id,k)=>[...(k==='s'?szSaudis(id):szForeign(id)).map(r=>({v:r.id,t:r.name,k:r.id,sub:(SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||''}))];
+  const empItems=(id,k)=>[...(k==='s'?szSaudis(id):szForeign(id)).map(r=>({v:r.id,t:r.name,k:r.id,sub:szTitleOf(r)}))];
   const srcRows=selSrc.map(c=>{
     const m=SZ.mv[c.id]||{};
     return `<div class="sz-srow"><div class="sz-sn">${szEsc(c.name||c.id)}</div>
@@ -1876,8 +1899,7 @@ function szDraw(){
   /* بطاقات الموظفين */
   const cand=[...new Set([SZ.tgt,...SZ.cmp].filter(Boolean))];
   const badge=(prof,sa)=>{
-    if(sa)return '<span class="pb gray">سعودي — لا مهنة إقامة</span>';
-    if(!prof)return '<span class="pb gray">المهنة غير متوفرة</span>';
+    if(!prof)return '<span class="pb gray">المسمى غير متوفر</span>';
     const m=SZ_PROF.filter(x=>x.re.test(prof));
     if(!m.length)return '<span class="pb ok" title="لا تطابق القرارات المُدرجة في القائمة الجزئية">✓ لا قرار توطين</span>';
     return m.map(x=>`<span class="pb warn" title="${szEsc(x.n+' — '+x.p+(x.min?' — يسري إن كان في الكيان '+x.min+'+ عاملين بالمهنة':'')+(x.from?' — '+x.from:'')+' — تحقق من الدليل الإجرائي')}">⚠ ${szEsc(x.n)} ${x.p.includes('%')?x.p:''}</span>`).join('');
@@ -1885,7 +1907,7 @@ function szDraw(){
   const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   const card=(c,r,sa)=>{
     const key=String(r.id).replace(/\D/g,'');
-    const prof=sa?'':((SZ.prof&&SZ.prof[key])||'');const nat=sa?'':((SZ.nat&&SZ.nat[key])||'');
+    const prof=szTitleOf(r);const nat=sa?'':((SZ.nat&&SZ.nat[key])||'');
     const st=szState(r);
     const nowR=szRate(c.qS,c.qN),aftR=szRate(c.qS-(sa&&st.c?1:0),c.qN-(!sa&&st.c?1:0));
     const alts=cand.filter(id=>id!==c.id).map(id=>cos.find(x=>x.id===id)).filter(Boolean).map(t=>{
@@ -1899,10 +1921,9 @@ function szDraw(){
     const more=cos.filter(x=>x.id!==c.id&&x.id!==SZ.tgt).map(x=>`<button class="sz-chip cmp${SZ.cmp.includes(x.id)?' on':''}" onclick="szCmp('${szEsc(x.id)}')"><b>${SZ.cmp.includes(x.id)?'✓ ':'+ '}${szEsc(x.name||x.id)}</b></button>`).join('');
     return `<div class="pc"><div class="pc-top"><div class="pc-av">${szEsc(ini(r.name))}</div>
       <div class="pc-id"><div class="pc-nm">${szEsc(r.name)}</div><div class="pc-sub" dir="ltr">${szEsc(r.id)}${nat?' · '+szEsc(nat):''}</div></div>
-      <div class="pc-chips"><span class="pb blue">${sa?'سعودي':'غير سعودي'}</span>${prof?`<span class="pb prof">${szEsc(prof)}</span>`:''}${badge(prof,sa)}</div></div>
-      <div class="pc-meta"><div><span>شركته الحالية</span><b>${szEsc(c.name||c.id)}</b></div>
-        <div><span>نسبة شركته عند خروجه</span><b dir="ltr">${szFmt(nowR)} ← ${szFmt(aftR)}</b></div>
-        <div><span>وضعه في شركته الحالية</span><div class="pa-f" style="margin-top:4px">${(()=>{const f0=szFitCalc(prof,c),r0=szRestrict(prof,c,true);return `<span class="pb ${{y:'ok',n:'bad',u:'gray'}[f0.k]}" title="${szEsc(f0.why)}">${f0.tx}</span><span class="pb ${r0.k}" title="${szEsc(r0.why)}">${r0.tx}</span>`;})()}</div></div>
+      <div class="pc-chips"><span class="pb blue">${sa?'سعودي':'غير سعودي'}</span>${prof?`<span class="pb prof">${szEsc(prof)}</span>`:''}</div></div>
+      <div class="pc-meta"><div><span>شركته الحالية</span><b>${szEsc(c.name||c.id)}</b><b dir="ltr" style="font-size:12px;color:#9fb3c8;font-weight:600">${szFmt(nowR)} ← ${szFmt(aftR)}</b></div>
+        <div><span>وضعه فيها</span><div class="pa-f" style="margin-top:4px">${(()=>{const f0=szFitCalc(prof,c),r0=szRestrict(prof,c,true);return `<span class="pb ${{y:'ok',n:'bad',u:'gray'}[f0.k]}" title="${szEsc(f0.why)}">${f0.tx}</span><span class="pb ${r0.k}" title="${szEsc(r0.why)}">${r0.tx}</span>`;})()}</div></div>
 </div>
       ${st.c?'':'<div class="sz-w">غير محسوب حالياً (لا عقد ساري) فلا يؤثر خروجه</div>'}
       <div class="pc-t">لو نُقل إلى</div><div class="pc-alts">${alts||'<span style="color:#9fb3c8;font-size:12px">اختر الشركة الجديدة أولاً</span>'}</div>
@@ -1918,9 +1939,9 @@ function szDraw(){
     ${SZ.tgt?dd('srcs','اختر شركة أو أكثر…',cos.filter(c=>c.id!==SZ.tgt).map(coItem),SZ.srcs,true):'<span style="color:#9fb3c8;font-size:12px">اختر الشركة الجديدة أولاً</span>'}
     ${srcRows?'<div class="sz-step sz-b">③ اختر من ينتقل (افتح القائمة واكتب حرفاً)</div>'+srcRows:''}
     <div style="margin-top:10px"><button class="sz-btn" onclick="dlSz()">⬇ تنزيل Excel</button></div>${res}${one}${ecards}</div>`;
-  const nameTbl=(lst,lcnt,empty,prf)=>`<div style="overflow-x:auto;margin-top:6px"><table class="sz-tbl"><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>القسم</th>${prf?'<th>المهنة (الإقامة)</th>':''}<th>الحالة في التوطين</th><th>بداية العقد</th></tr></thead><tbody>${lst.map((r,i)=>{const st=lcnt[i];return `<tr><td style="color:#9fb3c8">${i+1}</td><td style="font-weight:700">${szEsc(r.name)}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.id)}</td><td style="color:#c3d2e3">${szEsc(r.dept||'—')}</td>${prf?`<td style="color:#c4b5fd">${szEsc((SZ.prof&&SZ.prof[String(r.id).replace(/\D/g,'')])||'—')}</td>`:''}<td><span class="sz-tag sz-${st.k}">${st.t}</span></td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.contractStart||'—')}</td></tr>`;}).join('')||'<tr><td colspan="7" style="color:#9fb3c8;padding:10px">'+empty+'</td></tr>'}</tbody></table></div>`;
+  const nameTbl=(lst,lcnt,empty)=>`<div style="overflow-x:auto;margin-top:6px"><table class="sz-tbl"><thead><tr><th>الاسم</th><th>المهنة / المسمى</th><th>الهوية</th><th>الحالة في التوطين</th></tr></thead><tbody>${lst.map((r,i)=>{const st=lcnt[i];return `<tr><td style="font-weight:700">${szEsc(r.name)}</td><td style="color:#c4b5fd">${szEsc(szTitleOf(r)||'—')}</td><td style="font-family:var(--mono);font-size:11px">${szEsc(r.id)}</td><td><span class="sz-tag sz-${st.k}">${st.t}</span></td></tr>`;}).join('')||'<tr><td colspan="4" style="color:#9fb3c8;padding:10px">'+empty+'</td></tr>'}</tbody></table></div>`;
   const sauBody=lid&&lc.id?nameTbl(lst,lcnt,'لا يوجد سعوديون'):'<div class="sz-note">اختر شركة من الفلتر العلوي (أو من المحاكي) لعرض سعوديّيها.</div>';
-  const frnBody=lid&&lc.id?nameTbl(flst,flcnt,'لا يوجد غير سعوديين',true):'<div class="sz-note">اختر شركة من الفلتر العلوي (أو من المحاكي) لعرض غير السعوديين فيها.</div>';
+  const frnBody=lid&&lc.id?nameTbl(flst,flcnt,'لا يوجد غير سعوديين'):'<div class="sz-note">اختر شركة من الفلتر العلوي (أو من المحاكي) لعرض غير السعوديين فيها.</div>';
   wrap.innerHTML=`<div class="sz-kgrid">${cards}</div>`+
     det('sim','🔁 محاكي نقل موظفين (سعودي / غير سعودي) من شركة أو أكثر',simBody)+
     det('sau','👤 السعوديون'+(lc.id?' — '+szEsc(lc.name||lc.id)+' ('+lst.length+')':''),sauBody)+
@@ -1942,9 +1963,9 @@ function dlSz(){
   rows.push([R.t.name||R.t.id,'تستقبل',szFmt(R.tB),szFmt(R.tA),sg(R.tA-R.tB)]);
   rows.push([]);
   const cand=[...new Set([SZ.tgt,...SZ.cmp].filter(Boolean))];
-  rows.push(['الموظفون','الهوية','النوع','المهنة (الإقامة)','من شركة','إلى شركة','نسبة الشركة الجديدة قبل','بعد','مطابقة النشاط','قيد التوطين','الحكم']);
+  rows.push(['الموظفون','الهوية','النوع','المهنة / المسمى','من شركة','إلى شركة','نسبة الشركة الجديدة قبل','بعد','مطابقة النشاط','قيد التوطين','الحكم']);
   const addE=(c,r,sa)=>{
-    const key=String(r.id).replace(/\D/g,'');const prof=sa?'':((SZ.prof&&SZ.prof[key])||'');
+    const key=String(r.id).replace(/\D/g,'');const prof=szTitleOf(r);
     cand.filter(id=>id!==c.id).map(id=>cos.find(x=>x.id===id)).filter(Boolean).forEach(t=>{
       const b=szRate(t.qS,t.qN),a=szRate(t.qS+(sa?1:0),t.qN+(sa?0:1));
       const f=szFitCalc(prof,t),rs=szRestrict(prof,t),v=szVerdict(f,rs);
